@@ -1,0 +1,96 @@
+name: V40 exact predicate replay at 999
+on:
+  push:
+    branches: [v40-cutoff999]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  row-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch pinned archive and generate rational candidates
+        run: |
+          curl -fL --retry 3 'https://zenodo.org/api/records/25251931/files/Tilley-Erdos617-1900-Lean.zip/content' -o tilley.zip
+          echo '3b3b568015f327b20d84fe1c91b5e1c3a9946f0f1bd4c68a4ccf2b8644262ae1  tilley.zip' | sha256sum -c
+          python3 v40/repair.py tilley.zip probe
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Execute original exact rational predicates
+        working-directory: probe
+        run: |
+          set -o pipefail
+          echo 'leanprover/lean4:v4.32.0' > lean-toolchain
+          lean -o Arithmetic.olean Arithmetic.lean
+          LEAN_PATH="$PWD" lean Probe.lean 2>&1 | tee replay.txt
+      - name: Summarize
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import re, collections
+          from pathlib import Path
+          p=Path('probe/replay.txt')
+          if p.exists():
+              a=re.findall(r'\("ROW",\s*(\d+),\s*(\d+),\s*(true|false),\s*(true|false)\)',p.read_text())
+              for R in ('1900','999'):
+                  b=[x for x in a if x[0]==R]
+                  print('EXACT PREDICATE COUNTS',R,len(b),sum(x[2]=='true' for x in b),sum(x[3]=='true' for x in b),sum(x[2:]==('true','true') for x in b))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v40-row-probe
+          path: probe
+          if-no-files-found: warn
+  rank-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch pinned archive and inspect rank gates
+        run: |
+          curl -fL --retry 3 'https://zenodo.org/api/records/25251931/files/Tilley-Erdos617-1900-Lean.zip/content' -o tilley.zip
+          echo '3b3b568015f327b20d84fe1c91b5e1c3a9946f0f1bd4c68a4ccf2b8644262ae1  tilley.zip' | sha256sum -c
+          unzip -q tilley.zip
+          cd Tilley-Erdos617-1900-Lean
+          sha256sum --quiet -c MANIFEST.sha256
+          cd proof
+          grep -nE '\b(globalOK|1500|527/1000000|528/1000000)\b' *.lean | grep -v 'RankCells' | head -150 || true
+          python3 ../../v40/rank_probe.py
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Build original rank predicate
+        working-directory: Tilley-Erdos617-1900-Lean/proof
+        run: |
+          set -o pipefail
+          make -rR -j4 --output-sync=target PlanFee.olean
+          LEAN_PATH="$PWD" lean -j2 -s65536 RankProbe.lean 2>&1 | tee rank-replay.txt
+      - name: Summarize
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          p=Path('Tilley-Erdos617-1900-Lean/proof/rank-replay.txt')
+          if p.exists():
+              a=re.findall(r'\("CELL",\s*(\d+),\s*(true|false),\s*(true|false)\)',p.read_text())
+              print('EXACT RANK PREDICATE COUNTS',len(a),sum(x[1]=='true' for x in a),sum(x[2]=='true' for x in a))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v40-rank-probe
+          path: Tilley-Erdos617-1900-Lean/proof/rank-replay.txt
+          if-no-files-found: warn

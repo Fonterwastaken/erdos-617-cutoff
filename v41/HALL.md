@@ -39,3 +39,11 @@ In fact for every subset I with all b_i/(r-1)<=.108, D_I<=sum b_i. If not, keep 
 Consequently, for any set of light pivots with deficits <=.108(r-1), every internal double can be assigned to one of its two light supports with capacity b_i, rather than floor(Pi*b_i). To see this, form the bipartite graph between doubles and b_i distinct slots at each support. For any collection of doubles with support union I, its cardinality is <=D_I<=sum b_i, so Hall's theorem gives the assignment.
 
 Important limitation: the assignment need not minimize missed mass, and it can assign a double to its worse support. The next mathematical task is a cost-controlled version of this capacity theorem. It must not be used to replace Pi by 1 in the old arithmetic until that extra condition is proved.
+
+## Addendum: finish the recursive deletion one row at a time
+
+Once the first Hall deletion has reduced the independence bound to h<r, any full r-clique C in the residual graph can be deleted while decreasing the bound from h to h-1. Otherwise an independent set S of h vertices outside C blocks at most h vertices of C (each outsider has at most one neighbour in a full clique), so a vertex of C extends S to h+1.
+
+In particular, after the initial deletion of at least three full private rows, every newly full private row can be removed individually, even if only one or two remain. Its former doubles survive as sole-support vertices; the new independence bound guarantees the enlarged sole-support classes are cliques. The process terminates with no full private row, unless it has already contradicted the local rank-twelve theorem. With h=r-F_total, residual double count D', and maximum deficit b_max, all h deficits are now positive. Thus D'-1>=b_max+h-1, and
+  F_total >= t_total+b_max.
+The final core satisfies the independent routing theorem of V41B since D'<=r and all its support and quota hypotheses persist. At r=999 this yields F_total>=t_total+108 and D'>=194. V41D further gives h>=13. This is stronger than the earlier estimate F_total>=t_total+106, but does not force h<=12.

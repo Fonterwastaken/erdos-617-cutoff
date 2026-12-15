@@ -71,19 +71,20 @@ theorem cap_conflict {rho w A u z s : ℝ}
     have h1 := mul_nonpos_of_nonneg_of_nonpos E.le (sub_nonpos.mpr h)
     have h2 := mul_pos wp Ap
     have h3 := sq_nonneg A
-    linarith only [cap,h1,h2,h3]
+    exact (not_lt_of_ge (h1.trans (add_nonneg h2.le (div_nonneg h3 (by norm_num))))) cap
   have h1 : 0 ≤ s-u := by linarith only [ua,as']
   have h2 : 1-e ≤ 1-rho := sub_le_sub_left re 1
   have h3 : 0 ≤ 1-rho := E.le.trans h2
   have low := (mul_le_mul_of_nonneg_right h2 h1).trans
     (mul_le_mul_of_nonneg_left (sub_le_sub_left zu s) h3)
   have pd : 0 ≤ 1-e-w-(s+A)/2 := by
-    have q : s ≤ A+e := sa.trans (add_le_add_left re A)
-    linarith only [der,q,en]
+    have q : s ≤ A+e := sa.trans (by simpa only [add_comm] using add_le_add_left re A)
+    rw [show 1-e-w-(s+A)/2 = (1-2*e-w-A)+(A+e-s)/2+e/2 by ring]
+    exact add_nonneg (add_nonneg der.le (div_nonneg (sub_nonneg.mpr q) (by norm_num))) (div_nonneg en (by norm_num))
   have diff := mul_nonneg (sub_nonneg.mpr as'.le) pd
   have strict : w*s+s^2/2 < (1-e)*(s-u) := by
-    have eq : (1-e)*(s-u)-w*s-s^2/2 =
-      ((1-e)*(A-u)-w*A-A^2/2)+(s-A)*(1-e-w-(s+A)/2) := by ring
+    have eq : (1-e)*(s-u)-(w*s+s^2/2) =
+      ((1-e)*(A-u)-(w*A+A^2/2))+(s-A)*(1-e-w-(s+A)/2) := by ring
     exact sub_pos.mp (by rw [eq]; exact add_pos_of_pos_of_nonneg (sub_pos.mpr cap) diff)
   exact (not_lt_of_ge (low.trans lower)) strict
 
@@ -110,7 +111,7 @@ theorem occupancy (b : Band) {rho z y : ℝ} (rp : 0 < rho) (re : rho ≤ e)
     · exact (sub_nonpos.mpr (le_of_not_ge hy)).trans (mul_nonneg tpos (sub_nonneg.mpr yl))
   have hy : b.l-(b.v+b.B/2)/(1-e) ≤ (1-(b.v+b.B/2)/(1-e))*y := by
     linarith only [hh]
-  exact (mul_le_mul_left₀ (sub_pos.mpr b.forcedDen)).mp (hx.trans hy)
+  exact le_of_mul_le_mul_left (hx.trans hy) (sub_pos.mpr b.forcedDen)
 
 /-- The final guard extends from the endpoints of the certified rectangle. -/
 theorem row_conflict {q c D z y u x A : ℝ}
@@ -158,10 +159,12 @@ theorem truncation {rho w W q z y f : ℝ} {M : ℕ}
   have d := mul_nonneg (sub_nonneg.mpr re) yn
   have zz := mul_nonneg rp.le zn
   have H : (1-rho)*(y-z)+q*(1-2*e-W-2*q+z-2*y)-(w*y+y^2/2) ≤ 0 := by
-    linarith only [p,upper,low]
+    exact sub_nonpos.mpr ((add_le_add (le_refl ((1-rho)*(y-z))) low).trans (p.trans upper))
   have eq : q*(1-2*e-W-2*q+z)+(1-e-w-2*q)*y-y^2/2-z =
       ((1-rho)*(y-z)+q*(1-2*e-W-2*q+z-2*y)-(w*y+y^2/2))-(e-rho)*y-rho*z := by ring
   exfalso
-  linarith only [strict,eq,H,d,zz]
+  have hs := sub_pos.mpr strict
+  rw [eq] at hs
+  exact (not_lt_of_ge ((sub_le_self _ zz).trans ((sub_le_self _ d).trans H))) hs
 
 end Credit2288

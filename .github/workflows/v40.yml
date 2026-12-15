@@ -1,0 +1,30 @@
+name: V40 audit Tilley 1900 and target 999
+on:
+  push:
+    branches: [v40-cutoff999]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch and authenticate published source archive
+        run: |
+          curl -fL --retry 3 'https://zenodo.org/api/records/25251931/files/Tilley-Erdos617-1900-Lean.zip/content' -o tilley.zip
+          echo 'bc75df1e012840b244e34ee0edf19dfe  tilley.zip' | md5sum -c
+          python3 v40/inspect.py tilley.zip
+      - name: Run independent exact structural checks
+        if: always()
+        run: python3 v40/structural.py
+      - name: Upload source audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v40-source-audit
+          path: v40-receipt.json
+          if-no-files-found: warn

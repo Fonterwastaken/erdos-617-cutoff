@@ -21,6 +21,7 @@ jobs:
           python3 v35df/verify.py
           python3 v35final/verify.py
           python3 v36/verify.py
+          python3 v36/all_prices.py
           git clone --no-checkout https://github.com/Robby955/erdos-617-fixed-cases.git upstream
           git -C upstream checkout --detach ae193aeb7acba177219a70394197460b6ce2701d
           cd upstream/cutoff-9825

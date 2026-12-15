@@ -31,3 +31,13 @@ With .042, rank-only auxiliary lower bound still rules out k>=17 at 3800. The V3
 2. Generate Lean proofs for 51 scalar bands and compose local .042 lemma.
 3. At r=3800 a new proof must escape the old aggregate obstruction at .066. Investigate cost-weighted product aggregation or a different partition/price coupling and exploit pivot-double structure. Extra scales alone have not been certified.
 4. New triple credit / complete selector and original-hypothesis terminal plan; only then global cutoff and Tao.
+
+## Follow-on A.2: obstruction even with arbitrarily many old-style prices
+
+At k=N=20, rho-envelope eps=1/3800, every rank-preserving moment allowance U_lambda has the scalar floor (k^2-k)/(2*3800)=.05, regardless of scale lambda>=1, even granting zero residual and zero load. Thus for raw U=.066 and normalized price allowances b_lambda>=.05/U, take z=.292, x=z²/U=5329/4125, q=.945, m=.54. Here m+.05/U-x=47/8250>0, so every price multiplier contributes nonnegatively. The same two outside inequalities and the inside inequality at (c,0,h=0) force e*x+alpha*l >= 78892813819530763164/144937690413904322275 = .544322278... > .54. At the actual relaxed row-20 U=0.065529998218, the same test gives .5482263288>.54 and all price contributions are nonnegative. This rules out any number of additional prices in the *same aggregation architecture* with these unmodified rank-only floors and q=.945. It does not rule out more precise graph-dependent allowances, a larger row-mass lower bound, or different aggregation. New direction: replace the unweighted all-pairs product penalty by separately tracked internal/external exposure terms.
+
+Let R_i= rho sum_{x in H_i} u_x, R=sum R_i, and Z=external clipped pair cost (unordered units). Since q*u_x is bounded by the external degree, each R_i<=Z/q (every external pair incident to row i is counted once in Z), R<=2Z/q. Therefore internal product mass <= sum_i R_i²/2 <= Z²/q². Cross product mass <= (R²-sum R_i²)/2. With distinct nonnegative coefficients l_in,l_out, a safe aggregate is
+  (l_out R² + (l_in-l_out)*sum_i R_i²)/2
+  <= (l_in+l_out) Z²/q² if l_in>=l_out,
+  <= 2*l_out*Z²/q² if l_in<=l_out.
+This is a rigorous accounting refinement available without new global graph hypotheses. It is not yet a numerical certificate at .066. We should combine this with the actual weighted external-pair costs, not assume a factor two reduction for all pairs. 

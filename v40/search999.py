@@ -6,8 +6,10 @@ from pathlib import Path
 from types import SimpleNamespace as NS
 from fractions import Fraction as F
 import math,csv,io,sys,re,zipfile,json,random
+_script_dir = sys.path.pop(0)
 import numpy as np
 from scipy.optimize import minimize,differential_evolution
+sys.path.insert(0, _script_dir)
 import repair as exact
 
 def sq(x):return x*x

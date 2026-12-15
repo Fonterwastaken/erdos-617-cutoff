@@ -1,2 +1,2 @@
 # Formalization experiments
-This branch develops row-dependent cross rectangles, separate assignment and marking thresholds, and the exact two-tangent weighted moment inequality. These are uncompiled proof candidates until CI succeeds. PairInput is **not yet removed** from Candidate9300. Do not treat this branch as an unconditional cutoff theorem.
+Run 49643518147 successfully compiled row-dependent assignment and the exact two-tangent weighted moment inequality. New files Credit2288Scalar, Credit2288Bands and Credit2288Graph draft the complete stronger pair-credit theorem; they have not yet passed kernel replay. No `sorry` or added axioms intended; the final unconditional cutoff must not be announced before successful proof checking.

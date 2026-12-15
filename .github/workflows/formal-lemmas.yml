@@ -22,9 +22,9 @@ jobs:
       - name: Generate formal lemmas
         run: |
           python3 formal/patch_pair.py upstream/cutoff-9825/project/lean
-          cp formal/Credit2288Scalar.lean upstream/cutoff-9825/project/lean/
+          cp formal/Credit2288Scalar.lean formal/Credit2288Graph.lean upstream/cutoff-9825/project/lean/
           python3 formal/gen_bands.py v33b/weighted_3807_2288.json upstream/cutoff-9825/project/lean/Credit2288Bands.lean
-          printf '\n[[lean_lib]]\nname = "Credit2288Bands"\n[[lean_lib]]\nname = "Credit2288Scalar"\n' >> upstream/cutoff-9825/project/lean/lakefile.toml
+          printf '\n[[lean_lib]]\nname = "Credit2288Bands"\n[[lean_lib]]\nname = "Credit2288Scalar"\n[[lean_lib]]\nname = "Credit2288Graph"\n' >> upstream/cutoff-9825/project/lean/lakefile.toml
       - name: Install Lean
         run: |
           curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
@@ -34,7 +34,7 @@ jobs:
         run: |
           set -o pipefail
           lake exe cache get
-          lake build +New617.DeficitAssign +New617.Weighted +Credit2288Bands 2>&1 | tee ../../../../formal-build.log
+          lake build +New617.DeficitAssign +New617.Weighted +Credit2288Bands +Credit2288Graph 2>&1 | tee ../../../../formal-build.log
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4

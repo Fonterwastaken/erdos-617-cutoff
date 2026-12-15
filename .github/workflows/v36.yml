@@ -1,0 +1,82 @@
+name: V36 exact .042 scalar and candidate graph proof
+on:
+  push:
+    branches: [v36-price042]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unconditional:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exact arithmetic and pinned reconstruction
+        run: |
+          python3 v33b/verify.py
+          python3 v35a/verify_credit3800.py
+          python3 v35c/verify.py
+          python3 v35df/verify.py
+          python3 v35final/verify.py
+          python3 v36/verify.py
+          git clone --no-checkout https://github.com/Robby955/erdos-617-fixed-cases.git upstream
+          git -C upstream checkout --detach ae193aeb7acba177219a70394197460b6ce2701d
+          cd upstream/cutoff-9825
+          python3 -IBS prepare.py
+      - name: Audit 21 exact source fields
+        run: python3 v35df/audit_moment.py upstream/cutoff-9825/project moment-audit.json
+      - name: Integrate 9300 and formal pair theorem
+        run: |
+          python3 generate_overlay_9300.py upstream/cutoff-9825/project overlay
+          python3 integrate_9300.py upstream/cutoff-9825/project/lean upstream/cutoff-9825/sources.sha256 candidate overlay
+          python3 formal/patch_pair.py candidate
+          cp formal/Credit2288Scalar.lean formal/Credit2288Graph.lean formal/Final9300.lean candidate/
+          python3 formal/gen_bands.py v35a/weighted_3800_2288.json candidate/Credit2288Bands.lean
+          cp v35c/ReserveMoment.lean v35df/StabilityMoment.lean v35final/FrameTangent.lean v35final/Reweight.lean candidate/
+          printf '\n[[lean_lib]]\nname = "Credit2288Scalar"\n[[lean_lib]]\nname = "Credit2288Bands"\n[[lean_lib]]\nname = "Credit2288Graph"\n[[lean_lib]]\nname = "Final9300"\n\n[[lean_lib]]\nname = "ReserveMoment"\n\n[[lean_lib]]\nname = "StabilityMoment"\n\n[[lean_lib]]\nname = "FrameTangent"\n\n[[lean_lib]]\nname = "Reweight"\n' >> candidate/lakefile.toml
+      - name: Generate flexible aggregation and new partition
+        run: |
+          python3 v36/patch_partition.py candidate
+          python3 v36/patch_aggregate.py candidate
+          printf '\n[[lean_lib]]\nname = "Partition042"\n[[lean_lib]]\nname = "FlexibleAggregate"\n' >> candidate/lakefile.toml
+      - name: Install Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build unconditional theorem
+        working-directory: candidate
+        run: |
+          set -o pipefail
+          lake exe cache get
+          lake build +Partition042 +FlexibleAggregate +StabilityMoment 2>&1 | tee ../reserve-build.log
+          lake env lean -DwarningAsError=true Partition042.lean 2>&1 | tee ../partition042-check.log
+          lake env lean -DwarningAsError=true FlexibleAggregate.lean 2>&1 | tee ../flexible-check.log
+          lake env lean -DwarningAsError=true ReserveMoment.lean 2>&1 | tee ../reserve-check.log
+          lake env lean -DwarningAsError=true StabilityMoment.lean 2>&1 | tee ../stability-check.log
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          for file,theorem in [('partition042-check.log','CaseA.Model.penalized042'),('flexible-check.log','CaseA.Model.Refinement.Flexible.aggregate'),('stability-check.log','CaseA.Model.weighted_tangent')]:
+              s=Path('../'+file).read_text()
+              m=re.search(r"'"+re.escape(theorem)+r"' depends on axioms: \[(.*?)\]",s)
+              assert m and set(x.strip() for x in m[1].split(','))<={'propext','Classical.choice','Quot.sound'},s
+          PY
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v36-price042-replay
+          path: |
+            v35_terminal_receipt.json
+            partition042-check.log
+            flexible-check.log
+            moment-audit.json
+            stability-check.log
+            credit3800-check.log
+            unconditional-check.log
+            reserve-build.log
+            reserve-check.log
+            candidate/INTEGRATION_RECEIPT.json
+          if-no-files-found: warn

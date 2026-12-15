@@ -79,8 +79,8 @@ theorem weighted_tangent {V ι : Type*} (M : Model V) {r : ℕ}
     rw [hc]
     exact sum_nonneg fun i hi => mul_nonneg (mul_nonneg (qt i hi).1 (sub_nonneg.mpr (qt i hi).2)) (an i hi)
   apply tangent_positive_part _ _ _ _ _ _ _ _ M.pos.le cn muhi small
-  · simpa only [zero_mul,sub_zero] using h0
-  · simpa only [one_mul] using h1
+  · simpa only [mul_zero,zero_mul,sub_zero] using h0
+  · simpa only [mul_one] using h1
 
 #print axioms stability_counts
 #print axioms endpoint_bound

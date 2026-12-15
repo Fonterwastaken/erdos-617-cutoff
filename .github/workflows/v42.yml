@@ -1,0 +1,33 @@
+name: V42 local rank 16 and balanced rank 15 exact replay
+on:
+  push:
+    branches: [v42-local16]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 v42/verify.py
+      - name: Install Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Kernel check exact scalar and support count statements
+        run: |
+          set -o pipefail
+          lean +leanprover/lean4:v4.32.0 -DwarningAsError=true v42/LocalRank16.lean | tee local16.log
+          if grep -q sorryAx local16.log; then exit 1; fi
+          test "$(grep -c 'depends on axioms:' local16.log)" -eq 32
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v42-local16-replay
+          path: local16.log
+          if-no-files-found: warn

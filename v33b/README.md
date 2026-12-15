@@ -1,0 +1,2 @@
+# V33B
+Written two-row credit >0.2288 for r>=3807, 65 bands, 1885 exact strict scalar guards. Reproduce: `python v33b/verify.py`. Not a Lean theorem and not a new global cutoff. See PROOF_V33B.md for the graph argument, stronger a<0.0701 obstruction, and finite-window alternative. V33A conditional theorem successfully built in [run 49627427264](https://github.com/Fonterwastaken/erdos-617-cutoff/actions/runs/49627427264). The explicit PairInput hypothesis remains.

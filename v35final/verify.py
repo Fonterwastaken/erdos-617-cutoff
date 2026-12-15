@@ -6,7 +6,7 @@ R=p["R"];A=F(p["A"]);cap=F(".038");e=F(1,R)
 rows=[]
 for row in p["rows"]:
     k=row["k"]
-    x=F(row["params"][7]); m=F(row["params"][0]);paid=F(row["paid"])
+    x=F(row["params"][6]); m=F(row["params"][0]);paid=F(row["paid"])
     # The unmodified auxiliary moment contains e*(T^2-N); for each singleton N=k.
     # This is its absolute lower bound even after eliminating the positive square and setting T=k.
     floor=e*k*(k-1)/(2*F(".84"))

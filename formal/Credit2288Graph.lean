@@ -28,7 +28,7 @@ private lemma nf_union {B S : Finset V} (dis : Disjoint B S) :
 
 private lemma nf_within (S : Finset V) :
     nf M S ≤ ((M.mass S)^2-M.ρ*M.mass S)/2 := by
-  unfold nf mass
+  unfold nf CaseA.Model.mass
   linarith only [mul_le_mul_of_nonneg_left (within M.G S)
     (show 0 ≤ M.ρ^2/2 by positivity)]
 
@@ -46,7 +46,7 @@ private lemma cross_bound {C S : Finset V} {w : ℝ}
       rw [eq, ← mul_sum]
       ring
     _ ≤ M.ρ*((S.card:ℝ)*w) := mul_le_mul_of_nonneg_left h M.pos.le
-    _ = _ := by unfold mass; ring
+    _ = _ := by unfold CaseA.Model.mass; ring
 
 private lemma assigned_upper {C X : Finset V} {w : ℝ}
     (cl : M.G.IsClique (C:Set V)) (dis : Disjoint C X)
@@ -82,23 +82,25 @@ private lemma assigned_cap {C X : Finset V} {w A u z : ℝ}
     linarith only [top,t,large]
   obtain ⟨S,ss,sz⟩ := exists_subset_card_eq enough
   have ds := dis.mono_right ss
-  have mass_eq : M.mass S = M.ρ*((L:ℝ)+1) := by unfold mass; rw [sz,Nat.cast_add,Nat.cast_one]
+  have mass_eq : M.mass S = M.ρ*((L:ℝ)+1) := by unfold CaseA.Model.mass; rw [sz,Nat.cast_add,Nat.cast_one]
   have lower := nf_floor M rate low (C∪S)
   rw [M.mass_add ds,eq] at lower
   have upper := assigned_upper M cl ds (fun x hx => bd x (ss hx))
-  exact cap_conflict M.pos re wp Ap zu
+  exact cap_conflict (s:=M.mass S) M.pos re wp Ap zu
     (by rw [mass_eq];exact bot) (by rw [mass_eq];linarith only [top])
-    cap der (by linarith only [lower,upper])
+    cap der (by
+      have h := lower.trans upper
+      convert h using 1 <;> ring)
 
 private lemma holes_filled {C B : Finset V} (sub : C ⊆ B) (x : V) :
     M.ρ*((holes M.G B x).card:ℝ) ≤
       M.ρ*((holes M.G C x).card:ℝ)+M.mass (B\C) := by
   have eq := holes_union M.G (show Disjoint C (B\C) from sdiff_disjoint.symm) x
   rw [union_sdiff_of_subset sub] at eq
-  have eq' : ((holes M.G B x).card:ℝ) = (holes M.G C x).card+(holes M.G (B\\C) x).card := by exact_mod_cast eq
+  have eq' : ((holes M.G B x).card:ℝ) = (holes M.G C x).card+(holes M.G (B\C) x).card := by exact_mod_cast eq
   have bd := mul_le_mul_of_nonneg_left
     (show ((holes M.G (B\C) x).card:ℝ) ≤ (B\C).card by exact_mod_cast card_le_card (filter_subset ..)) M.pos.le
-  unfold mass
+  unfold CaseA.Model.mass
   -- The cardinal identity is a natural-number equality before casting.
   rw [eq',mul_add]
   linarith only [bd]
@@ -116,6 +118,7 @@ private lemma pay_small_marks {C B S : Finset V} {W q z y : ℝ}
   have t := mul_nonneg (M.mass_nn S) (sub_nonneg.mpr room)
   nlinarith only [lo,cb,nf_within M S,t]
 
+omit [Fintype V] in
 private lemma marked_charge {B L : Finset V} (charge : V → ℝ)
     (nn : ∀ x, 0 ≤ charge x)
     (bd : ∀ x ∈ B∩L, M.ρ*((holes M.G B x).card:ℝ) ≤ charge x)
@@ -216,16 +219,16 @@ theorem deficit_weighted (hr : 3807 ≤ r) (hn : Fintype.card V=r^2+1)
       have h := mul_le_mul (light k kp ki) (light l lp li) (nn l lp) b.hn
       simpa [t,ki,li] using (show M.ρ+z k*z l < c*c by linarith only [h,re,small])
     have big := prod.trans ((mul_lt_mul_of_pos_right (fl t k (tp k).le).2 (tp l)).trans_le
-      (mul_le_mul_of_nonneg_left (fl t l (tp l).le).2.le (by positivity)))
+      (mul_le_mul_of_nonneg_left (fl t l (tp l).le).2.le ((tp k).le.trans (fl t k (tp k).le).2.le)))
     have leq : M.ρ^2*((r:ℝ)+((r-(C k).card:ℕ):ℝ)*((r-(C l).card:ℕ):ℝ)) = M.ρ+z k*z l := by
       calc
         _ = M.ρ*(M.ρ*r)+(M.ρ*((r-(C k).card:ℕ):ℝ))*(M.ρ*((r-(C l).card:ℕ):ℝ)) := by ring
         _ = _ := by rw [rate,dz k kp,dz l lp,mul_one]
     have req : M.ρ^2*((threshold t k:ℝ)*(threshold t l:ℝ)) =
         (M.ρ*(threshold t k:ℝ))*(M.ρ*(threshold t l:ℝ)) := by ring
-    have h := (mul_lt_mul_left₀ (sq_pos_of_pos M.pos)).mp
+    have h := lt_of_mul_lt_mul_left
       (show M.ρ^2*((r:ℝ)+((r-(C k).card:ℕ):ℝ)*((r-(C l).card:ℕ):ℝ)) <
-        M.ρ^2*((threshold t k:ℝ)*(threshold t l:ℝ)) by rw [leq,req]; exact big)
+        M.ρ^2*((threshold t k:ℝ)*(threshold t l:ℝ)) by rw [leq,req]; exact big) (sq_nonneg M.ρ)
     exact_mod_cast h
   let J := fun k : V => ((C k).card+threshold W k-1)/2
   obtain ⟨B,L,cover,dis,sub,assigned,apart,marks,hit⟩ :=
@@ -234,7 +237,11 @@ theorem deficit_weighted (hr : 3807 ≤ r) (hn : Fintype.card V=r^2+1)
       (cross b.W b.V b.Wp b.Vp b.markCross b.markLight)
       (by intro k _; dsimp [threshold]; omega)
       (by intro k _; dsimp [threshold]; omega)
-      (by intro k _; dsimp [J,threshold]; omega)
+      (by
+        intro k _
+        change (C k).card + threshold W k ≤ 2*(J k+1)
+        dsimp [J,threshold]
+        omega)
   let X := fun k => B k\C k
   let y := fun k => M.mass (X k)
   have yb (k) (kp : k ∈ P) : M.mass (B k)=1-z k+y k := by
@@ -244,6 +251,7 @@ theorem deficit_weighted (hr : 3807 ≤ r) (hn : Fintype.card V=r^2+1)
   have hole (k) (kp : k ∈ P) (x) (hx : x ∈ B k) :
       M.ρ*((holes M.G (C k) x).card:ℝ) ≤ w k := by
     have h := assigned k kp x hx
+    change (holes M.G (C k) x).card < threshold w k at h
     have up : ((holes M.G (C k) x).card:ℝ) ≤ (threshold w k:ℝ)-1 := by
       have hh : (holes M.G (C k) x).card + 1 ≤ threshold w k := by omega
       have q : ((holes M.G (C k) x).card:ℝ)+1 ≤ (threshold w k:ℝ) := by exact_mod_cast hh
@@ -255,10 +263,10 @@ theorem deficit_weighted (hr : 3807 ≤ r) (hn : Fintype.card V=r^2+1)
       fun x hx => hole k kp x (mem_sdiff.mp hx).1
     by_cases ki : k=i
     · subst k
-      simp only [A,if_pos rfl]
+      simp only [A,ite_eq_left rfl]
       exact assigned_cap M rate low re (piv.rowClique i ip) sep (by dsimp [z];ring)
         (by simpa [w] using f) b.wp b.Ap bu b.cap0 b.capDer0
-    simp only [A,if_neg ki]
+    simp only [A,ite_eq_right ki]
     exact assigned_cap M rate low re (piv.rowClique k kp) sep (by dsimp [z];ring)
       (by simpa [w,ki] using f) b.vp b.Bp (light k kp ki) b.cap1 b.capDer1
   have upper (k) (kp : k ∈ P) : nf M (B k) ≤ w k*y k+(y k)^2/2 := by
@@ -286,10 +294,10 @@ theorem deficit_weighted (hr : 3807 ≤ r) (hn : Fintype.card V=r^2+1)
     have f := nf_floor M rate low (B k)
     rw [yb k kk] at f
     have c := cap k kk
-    simp only [A,if_neg kn] at c
+    simp only [A,ite_eq_right kn] at c
     have h := mul_nonneg (sub_nonneg.mpr c) (M.mass_nn (X k))
     have u := upper k kk
-    simp only [w,if_neg kn] at u
+    simp only [w,ite_eq_right kn] at u
     nlinarith only [f,h,u]
   have out := sum_le_sum other
   rw [← mul_sum,← mul_sum] at out
@@ -309,7 +317,7 @@ theorem deficit_weighted (hr : 3807 ≤ r) (hn : Fintype.card V=r^2+1)
     have t := mul_le_mul_of_nonneg_left (show (2:ℝ)*(J k:ℝ) ≤
       ((C k).card:ℝ)+(threshold W k:ℝ)-1 by linarith only [hr']) M.pos.le
     have h := mul_le_mul_of_nonneg_left (show ((holes M.G (C k) x).card:ℝ) ≤ J k by exact_mod_cast marks k kp x hx) M.pos.le
-    have eq : M.ρ*((C k).card:ℝ)=1-z k := by dsimp [z,mass];ring
+    have eq : M.ρ*((C k).card:ℝ)=1-z k := by dsimp [z,CaseA.Model.mass];ring
     linarith only [t,h,eq,(fl W k (nnW k).le).1]
   have localPay (k) (kp : k ∈ P) :
       (1-M.ρ)*(y k-z k)+Q k*M.mass (L k) ≤ nf M (B k) := by
@@ -317,23 +325,23 @@ theorem deficit_weighted (hr : 3807 ≤ r) (hn : Fintype.card V=r^2+1)
       have cc := cap k kp
       by_cases ki : k=i
       · subst k
-        simp only [A,W,Q,if_pos rfl] at cc ⊢
+        simp only [A,W,Q,ite_eq_left rfl] at cc ⊢
         linarith only [b.room0,bl,cc]
-      simp only [A,W,Q,if_neg ki] at cc ⊢
+      simp only [A,W,Q,ite_eq_right ki] at cc ⊢
       linarith only [b.room1,nn k kp,cc]
     have strict : z k < Q k*(1-2*e-W k-2*Q k+z k)+(1-e-w k-2*Q k)*y k-(y k)^2/2 := by
       have cc := cap k kp
       by_cases ki : k=i
       · subst k
-        simp only [A,W,Q,w,if_pos rfl] at cc ⊢
+        simp only [A,W,Q,w,ite_eq_left rfl] at cc ⊢
         exact row_conflict b.q0p b.q0lt bu b.xnn occ cc b.der0 b.heavyFinal
-      simp only [A,W,Q,w,if_neg ki] at cc ⊢
+      simp only [A,W,Q,w,ite_eq_right ki] at cc ⊢
       exact row_conflict b.q1p b.q1lt (light k kp ki) (le_refl 0) (M.mass_nn (X k)) cc b.der1
-        (by linarith only [b.lightFinal])
+        (by simpa only [mul_zero,zero_pow (by decide : (2:ℕ) ≠ 0),zero_div,add_zero,sub_zero] using b.lightFinal)
     apply truncation M.pos re (nnQ k) (nn k kp) (M.mass_nn (X k)) room (upper k kp) strict
     intro t ht tr
     obtain ⟨S,ss,sz⟩ := exists_subset_card_eq ht
-    have sm : M.mass S=M.ρ*(t:ℝ) := by unfold mass; rw [sz]
+    have sm : M.mass S=M.ρ*(t:ℝ) := by unfold CaseA.Model.mass; rw [sz]
     have pay := pay_small_marks M rate low (sub k kp) ((apart k kp).mono_right ss) (yb k kp) rfl
       (fun x hx => marked k kp x (ss hx)) (by rw [sm]; exact tr)
     rw [sm] at pay
@@ -351,15 +359,15 @@ theorem deficit_weighted (hr : 3807 ≤ r) (hn : Fintype.card V=r^2+1)
     have bill : w k+A k ≤ Q j := by
       by_cases ji : j=i
       · subst j
-        simp only [w,A,Q,if_neg ne,if_pos rfl]
+        simp only [w,A,Q,ite_eq_right ne,ite_eq_left rfl]
         exact b.lightCost0.le
-      simp only [Q,if_neg ji]
+      simp only [Q,ite_eq_right ji]
       by_cases ki : k=i
-      · simp only [w,A,if_pos ki]; exact b.heavyCost1.le
-      simp only [w,A,if_neg ki]; exact b.lightCost1.le
+      · simp only [w,A,ite_eq_left ki]; exact b.heavyCost1.le
+      simp only [w,A,ite_eq_right ki]; exact b.lightCost1.le
     have one := single_le_sum (s:=P) (f:=fun a => if x∈L a then Q a else 0)
       (fun a _ => by split; exact (nnQ a).le; exact le_rfl) jp
-    simp only [jx,if_pos] at one
+    simp only [jx,ite_eq_left] at one
     exact (own k kp x bx).trans (bill.trans one)
   have upperAll := sum_le_sum (s:=P) (fun k kp => marked_charge M charge chargeNN (fee k kp) (hit k kp))
   rw [← mul_sum,← sum_biUnion part,cover] at upperAll
@@ -375,9 +383,9 @@ theorem deficit_weighted (hr : 3807 ≤ r) (hn : Fintype.card V=r^2+1)
   rw [sum_add_distrib,← mul_sum,excess] at lowerAll
   have bill : ∑ k ∈ P, Q k*M.mass (L k) = M.ρ*∑ k ∈ P, Q k*((L k).card:ℝ) := by
     rw [mul_sum]
-    exact sum_congr rfl fun k _ => by unfold mass; ring
+    exact sum_congr rfl fun k _ => by unfold CaseA.Model.mass; ring
   rw [bill] at lowerAll
-  have rp : 0 < 1-M.ρ := by have ee : e < (1:ℝ) := by norm_num [e]; linarith only [re,ee]
+  have rp : 0 < 1-M.ρ := sub_pos.mpr (re.trans_lt (by norm_num [e]))
   linarith only [upperAll,lowerAll,mul_pos rp M.pos]
 
 #print axioms deficit_weighted

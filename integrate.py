@@ -31,7 +31,7 @@ def run(root,manifest,dest,overlay):
     assert '(1629:ℝ)/10000' in s and '0.8371' in s
     s=s.replace('(1629:ℝ)/10000','(204:ℝ)/1000').replace('0.8371','0.796')
    p.write_text(s)
-  elif '9825' in s and rel not in {'New617/StrongPair.lean','Bound.lean','Result.lean','Challenge.lean'}:
+  elif re.search(r'(?<!\d)9825(?!\d)', s) and rel not in {'New617/StrongPair.lean','Bound.lean','Result.lean','Challenge.lean'}:
    unreviewed.append(rel)
  assert set(counts)==ALLOWED,counts
  assert not unreviewed,('additional threshold dependencies require review',unreviewed)

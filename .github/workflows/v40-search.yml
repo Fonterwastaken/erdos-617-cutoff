@@ -1,0 +1,40 @@
+name: V40 targeted row optimization at 999
+on:
+  push:
+    branches: [v40-search999]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch and authenticate prior source
+        run: |
+          curl -fL --retry 3 'https://zenodo.org/api/records/25251931/files/Tilley-Erdos617-1900-Lean.zip/content' -o tilley.zip
+          echo '3b3b568015f327b20d84fe1c91b5e1c3a9946f0f1bd4c68a4ccf2b8644262ae1  tilley.zip' | sha256sum -c
+          python3 -m pip install --quiet numpy scipy
+      - name: Search 17 representative original row profiles
+        run: python3 v40/search999.py tilley.zip search-result
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Replay exact original predicates for successful candidates
+        working-directory: search-result
+        run: |
+          set -o pipefail
+          echo leanprover/lean4:v4.32.0 > lean-toolchain
+          lean -o Arithmetic.olean Arithmetic.lean
+          LEAN_PATH="$PWD" lean Search.lean 2>&1 | tee replay.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v40-search999
+          path: search-result
+          if-no-files-found: warn

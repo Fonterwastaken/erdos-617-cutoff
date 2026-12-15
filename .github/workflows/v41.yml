@@ -1,0 +1,55 @@
+name: V41 combined structural and moment probes at 999
+on:
+  push:
+    branches: [v41-combined999]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch and authenticate source; generate new rational witnesses
+        run: |
+          curl -fL --retry 3 'https://zenodo.org/api/records/25251931/files/Tilley-Erdos617-1900-Lean.zip/content' -o tilley.zip
+          echo '3b3b568015f327b20d84fe1c91b5e1c3a9946f0f1bd4c68a4ccf2b8644262ae1  tilley.zip' | sha256sum -c
+          python3 v41/verify.py
+          python3 v40/tangent_check.py
+          python3 v41/probe.py tilley.zip v41-result
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Execute combined arithmetic predicates
+        run: |
+          set -o pipefail
+          for d in v41-result/*; do
+            (
+              cd "$d"
+              echo leanprover/lean4:v4.32.0 > lean-toolchain
+              lean -o Arithmetic.olean Arithmetic.lean
+              LEAN_PATH="$PWD" lean Probe.lean | tee replay.txt
+            )
+          done
+      - name: Summarize
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          for p in Path("v41-result").glob("*/replay.txt"):
+              a=re.findall(r'\("ROW",\s*(\d+),\s*(\d+),\s*(true|false),\s*(true|false)\)',p.read_text())
+              ids={x[0] for x in a};row={x[0] for x in a if x[2]=='true'};fixed={x[0] for x in a if x[3]=='true'};both={x[0] for x in a if x[2:]==('true','true')}
+              print('V41 EXACT',p.parent.name,len(ids),len(row),len(fixed),len(both),'both ids',sorted(map(int,both)))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v41-combined-probe
+          path: v41-result
+          if-no-files-found: warn

@@ -39,3 +39,13 @@ This proves an exact global rigidity phenomenon; a quantitative stability analog
 - Obtain the preceding selector schedule with rank <=13 and outside budget <=.001, independently of terminal witness.
 - Recheck the terminal witness using only proven lemmas; generate exact scalar certificates and assemble a uniform theorem; verify comparison and standard axioms.
 - No new claim to Tao until a material unconditional cutoff or independently verified new theorem is ready.
+
+## 5. Upper limit on adaptive tangent selection
+
+Let S be the Bernoulli-selected rows, J=k+|S|<=r, z=d-sum_{i in S} a_i with a_i>=0 and sum a_i<=A. Put F=z(1-rho J). The two deterministic tangent bounds can be minimized before averaging, giving the correction -2 E[max(0,F)], instead of -2 max(0,E F) in the two unconditional tangents. The gain is nonnegative by convexity.
+
+If d<0 or d>A then F has constant sign, so there is no gain. Otherwise F lies in [-(A-d),d]. Write u=A-d, v=d. For any f in [-u,v], max(0,f)<=v(f+u)/(u+v) when A>0. Taking expectations and subtracting max(0,E F) bounds the Jensen gap by uv/(u+v)<=A/4. Thus the improvement in the moment is at most A/2, or .0005 when A<=.001. At A=0 the gain is zero. This applies only where the actual inserted cliques have total deficits <=A and J<=r. It cannot alone justify the .43 rank reduction at V35A's late moment fields.
+
+## 6. Quantitative extension via cross-edge count
+
+For one color, partition a set S into r nonempty blocks (not necessarily cliques). Let E be the number of edges of this color joining distinct blocks. For x outside S, let t_i count its nonneighbors in block i in that color. If all t_i>=t>=1, independently pick one such nonneighbor uniformly from each block. The expected number of monochromatic cross edges of the transversal is <= E/t^2. If E<t^2 the expectation is below one and some transversal has zero edges; adding x gives an independent (r+1)-set. Thus absence of a witness forces min t_i<=floor(sqrt(E)). This provides a quantitative necessary extension constraint for near-Turan partitions, but not a sufficient 43% moment improvement. For E=0 it recovers the full-neighbor clique condition. 

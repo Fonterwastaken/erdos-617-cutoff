@@ -15,7 +15,8 @@ theorem reserve_algebra (I S C p k mu a rho T v c b : ℝ)
       2*(C+S-rho*T+mu*a-b*(rho*mu+a*(1-rho*(T+1)))) := by
   calc
     I = I+2*S-2*S := by ring
-    _ ≤ _ := sub_le_sub_right h (2*S) |>.trans_eq (by ring)
+    _ ≤ p+1-a^2-2*C-(k+1)+(mu-a)^2+rho*((T+1)^2-(k+1))-v-2*b*((mu-a)*(1-rho*(T+1))+rho*c)-2*S := sub_le_sub_right h (2*S)
+    _ = _ := by ring
 
 /-- A disjoint reserve clique gives a second, sometimes strictly stronger,
     moment bound. The availability and size of its weighted cross term
@@ -53,7 +54,7 @@ theorem weighted_reserve {V ι : Type*} (M : Model V) {r : ℕ}
     have w := M.clique_W clqX
     unfold phi
     unfold W at w
-    rw [massX] at *
+    rw [massX] at w ⊢
     nlinarith only [w]
   have sumEq : (∑ i ∈ L, q i*M.cross (C i) (Y ∪ X)) =
       (∑ i ∈ L, q i*M.cross (C i) Y)+(∑ i ∈ L, q i*M.cross (C i) X) := by

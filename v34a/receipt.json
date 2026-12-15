@@ -1,0 +1,128 @@
+{
+  "status": "9300 original-interface exact schedule; conditional on written V33B credit; tangent integration uncompiled",
+  "schedules": {
+    "9300": {
+      "R": 9300,
+      "credit": "143/625",
+      "plans": 20,
+      "bands": 162,
+      "fields": 37746,
+      "terminal_rank": 18,
+      "terminal_residual": "-54683/10000000000",
+      "min_payment": "2532721771/2500000000",
+      "max_rawU": "2364359819/62500000000"
+    },
+    "9500": {
+      "R": 9500,
+      "credit": "143/625",
+      "plans": 15,
+      "bands": 122,
+      "fields": 28426,
+      "terminal_rank": 17,
+      "terminal_residual": "-11/1250",
+      "min_payment": "2532721771/2500000000",
+      "max_rawU": "3712144747/100000000000"
+    },
+    "9300_stronger": {
+      "R": 9300,
+      "credit": "143/625",
+      "plans": 20,
+      "bands": 162,
+      "fields": 37746,
+      "terminal_rank": 18,
+      "terminal_residual": "-9318343/2500000000",
+      "min_payment": "2532721771/2500000000",
+      "max_rawU": "2364359819/62500000000"
+    }
+  },
+  "rank12_original_envelope": {
+    "N": 12,
+    "H": "20/19",
+    "cap": "19/500",
+    "mcap": "1/2",
+    "steps": [
+      {
+        "k": 12,
+        "t": "0",
+        "m": "29/100",
+        "leaves": 23
+      },
+      {
+        "k": 13,
+        "t": "29/100",
+        "m": "273/1000",
+        "leaves": 26
+      },
+      {
+        "k": 14,
+        "t": "563/1000",
+        "m": "121/500",
+        "leaves": 19
+      },
+      {
+        "k": 15,
+        "t": "161/200",
+        "m": "4/25",
+        "leaves": 14
+      }
+    ],
+    "upper": "193/200",
+    "stop": 16,
+    "excluded": true,
+    "stop_leaves": 1
+  },
+  "rank13_tangent_raw_lower": "4937766650/128743530867",
+  "payment_cap_tests": [
+    {
+      "N": 12,
+      "a_strict_upper": "137/2000",
+      "m_upper": "4714879/25000000",
+      "payment_upper": "4714879/5000000",
+      "guards": [
+        "429641/13606852500",
+        "9004479/100000000",
+        "4695521/100000000",
+        "7694623/163282230000",
+        "2216867/19035000",
+        "162239/4758750000",
+        "122379/25000000",
+        "1239/5000"
+      ]
+    },
+    {
+      "N": 11,
+      "a_strict_upper": "699/10000",
+      "m_upper": "16595799/100000000",
+      "payment_upper": "49787397/50000000",
+      "guards": [
+        "332279/28939545000",
+        "7157279/100000000",
+        "6822721/100000000",
+        "643811/17363727000",
+        "333209/7614000",
+        "481169/95175000000",
+        "2575799/100000000",
+        "2899/10000"
+      ]
+    }
+  ],
+  "old_min_residual": "859189/19035000",
+  "tangent_min_residual": "62333/38070000",
+  "necessary_credit_original": "5214397/19035000",
+  "necessary_credit_tangent": "8772749/38070000",
+  "integer_credits_3807": [
+    872,
+    3638,
+    3803
+  ],
+  "moment_regression_cases": 100,
+  "tangent_profile": {
+    "rawU": "1598915817/40000000000",
+    "Ub": "9412903967/200000000000",
+    "failed": [
+      "rawCost",
+      "rawHi"
+    ],
+    "fields": 233
+  }
+}

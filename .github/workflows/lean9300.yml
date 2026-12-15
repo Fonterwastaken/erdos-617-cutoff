@@ -1,0 +1,49 @@
+name: Lean 9300 conditional replay
+on:
+  push:
+    branches: [v34b]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  conditional-lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check pair arithmetic
+        run: python3 v33b/verify.py
+      - name: Reconstruct pinned upstream
+        run: |
+          git clone --no-checkout https://github.com/Robby955/erdos-617-fixed-cases.git upstream
+          git -C upstream checkout --detach ae193aeb7acba177219a70394197460b6ce2701d
+          cd upstream/cutoff-9825
+          python3 -IBS prepare.py
+      - name: Generate and integrate V34A overlay
+        run: |
+          python3 generate_overlay_9300.py upstream/cutoff-9825/project overlay
+          python3 integrate_9300.py upstream/cutoff-9825/project/lean upstream/cutoff-9825/sources.sha256 candidate overlay
+      - name: Install Lean toolchain manager
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Restore mathlib cache and build conditional theorem
+        working-directory: candidate
+        run: |
+          set -o pipefail
+          lake exe cache get
+          lake build +Candidate9300 2>&1 | tee ../lean-build.log
+          lake env lean -DwarningAsError=true Candidate9300.lean 2>&1 | tee ../lean-check.log
+      - name: Upload replay logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: conditional-9300-replay
+          path: |
+            lean-build.log
+            lean-check.log
+            pair_receipt.json
+            candidate/INTEGRATION_RECEIPT.json
+          if-no-files-found: warn

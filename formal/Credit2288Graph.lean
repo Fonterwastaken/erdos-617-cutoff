@@ -11,6 +11,7 @@ variable {V : Type*} [Fintype V] (M : Model V) {r : ℕ}
 
 private def nf (S : Finset V) : ℝ := M.ρ^2 * rect (gap M.G) S S / 2
 
+omit [Fintype V] in
 private lemma nf_floor (rate : M.ρ*r=1) (low : Floor M.G r) (S : Finset V) :
     (1-M.ρ)*(M.mass S-1) ≤ nf M S := by
   calc
@@ -20,18 +21,21 @@ private lemma nf_floor (rate : M.ρ*r=1) (low : Floor M.G r) (S : Finset V) :
       unfold nf
       linarith only [mul_le_mul_of_nonneg_left (low S) (show 0 ≤ M.ρ^2/2 by positivity)]
 
+omit [Fintype V] in
 private lemma nf_union {B S : Finset V} (dis : Disjoint B S) :
     nf M (B∪S) = nf M B + nf M S + M.ρ^2*rect (gap M.G) B S := by
   unfold nf
   rw [gap_union dis]
   ring
 
+omit [Fintype V] in
 private lemma nf_within (S : Finset V) :
     nf M S ≤ ((M.mass S)^2-M.ρ*M.mass S)/2 := by
   unfold nf CaseA.Model.mass
   linarith only [mul_le_mul_of_nonneg_left (within M.G S)
     (show 0 ≤ M.ρ^2/2 by positivity)]
 
+omit [Fintype V] in
 private lemma cross_bound {C S : Finset V} {w : ℝ}
     (bd : ∀ x ∈ S, M.ρ*((holes M.G C x).card:ℝ) ≤ w) :
     M.ρ^2*rect (gap M.G) C S ≤ w*M.mass S := by
@@ -90,8 +94,9 @@ private lemma assigned_cap {C X : Finset V} {w A u z : ℝ}
     (by rw [mass_eq];exact bot) (by rw [mass_eq];linarith only [top])
     cap der (by
       have h := lower.trans upper
-      convert h using 1 <;> ring)
+      convert h using 1; ring)
 
+omit [Fintype V] in
 private lemma holes_filled {C B : Finset V} (sub : C ⊆ B) (x : V) :
     M.ρ*((holes M.G B x).card:ℝ) ≤
       M.ρ*((holes M.G C x).card:ℝ)+M.mass (B\C) := by

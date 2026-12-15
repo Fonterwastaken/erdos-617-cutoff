@@ -9,13 +9,13 @@ namespace CaseA.Model
 /-- Exact change of the corrected moment bound on adjoining a reserve clique.
     No approximation of the rank term is made. -/
 theorem reserve_algebra (I S C p k mu a rho T v c b : ℝ)
-    (h : I + 2*S ≤ p+1-a^2-2*C-(k+1)+(mu-a)^2+
+    (h : I + 2*S ≤ p+(1-a^2)-2*C-(k+1)+(mu-a)^2+
       rho*((T+1)^2-(k+1))-v-2*b*((mu-a)*(1-rho*(T+1))+rho*c)) :
     I ≤ p-k+mu^2+rho*(T^2-k)-v-2*b*(mu*(1-rho*T)+rho*c) -
       2*(C+S-rho*T+mu*a-b*(rho*mu+a*(1-rho*(T+1)))) := by
   calc
     I = I+2*S-2*S := by ring
-    _ ≤ p+1-a^2-2*C-(k+1)+(mu-a)^2+rho*((T+1)^2-(k+1))-v-2*b*((mu-a)*(1-rho*(T+1))+rho*c)-2*S := sub_le_sub_right h (2*S)
+    _ ≤ p+(1-a^2)-2*C-(k+1)+(mu-a)^2+rho*((T+1)^2-(k+1))-v-2*b*((mu-a)*(1-rho*(T+1))+rho*c)-2*S := sub_le_sub_right h (2*S)
     _ = _ := by ring
 
 /-- A disjoint reserve clique gives a second, sometimes strictly stronger,

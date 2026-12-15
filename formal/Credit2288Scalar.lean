@@ -8,7 +8,18 @@ namespace Credit2288
 abbrev e : ℝ := 1/3807
 abbrev g : ℝ := 143/625
 structure Band where
-  l u h w v A B W V q0 q1 x : ℝ
+  l : ℝ
+  u : ℝ
+  h : ℝ
+  w : ℝ
+  v : ℝ
+  A : ℝ
+  B : ℝ
+  W : ℝ
+  V : ℝ
+  q0 : ℝ
+  q1 : ℝ
+  x : ℝ
   lnn : 0 ≤ l
   lu : l ≤ u
   ug : u ≤ g
@@ -57,55 +68,63 @@ theorem cap_conflict {rho w A u z s : ℝ}
   have en : 0 ≤ e := by norm_num [e]
   have ua : u < A := by
     by_contra! h
-    linarith only [cap,mul_nonpos_of_nonneg_of_nonpos E.le (sub_nonpos.mpr h),
-      mul_pos wp Ap,sq_nonneg A]
-  have h1 := mul_nonneg (sub_nonneg.mpr re) (show 0 ≤ s-z by linarith only [zu,ua,as'])
-  have h2 := mul_nonneg E.le (sub_nonneg.mpr zu)
-  have h3 := mul_nonneg (sub_nonneg.mpr as'.le)
-    (show 0 ≤ 1-e-w-(s+A)/2 by linarith only [der,sa,re,en])
-  nlinarith only [cap,lower,h1,h2,h3]
+    have h1 := mul_nonpos_of_nonneg_of_nonpos E.le (sub_nonpos.mpr h)
+    have h2 := mul_pos wp Ap
+    have h3 := sq_nonneg A
+    linarith only [cap,h1,h2,h3]
+  have h1 : 0 ≤ s-u := by linarith only [ua,as']
+  have h2 : 1-e ≤ 1-rho := sub_le_sub_left re 1
+  have h3 : 0 ≤ 1-rho := E.le.trans h2
+  have low := (mul_le_mul_of_nonneg_right h2 h1).trans
+    (mul_le_mul_of_nonneg_left (sub_le_sub_left zu s) h3)
+  have pd : 0 ≤ 1-e-w-(s+A)/2 := by
+    have q : s ≤ A+e := sa.trans (add_le_add_left re A)
+    linarith only [der,q,en]
+  have diff := mul_nonneg (sub_nonneg.mpr as'.le) pd
+  have strict : w*s+s^2/2 < (1-e)*(s-u) := by
+    have eq : (1-e)*(s-u)-w*s-s^2/2 =
+      ((1-e)*(A-u)-w*A-A^2/2)+(s-A)*(1-e-w-(s+A)/2) := by ring
+    exact sub_pos.mp (by rw [eq]; exact add_pos_of_pos_of_nonneg (sub_pos.mpr cap) diff)
+  exact (not_lt_of_ge (low.trans lower)) strict
 
 /-- Force the occupancy of the heavy row from the floor on all other rows. -/
 theorem occupancy (b : Band) {rho z y : ℝ} (rp : 0 < rho) (re : rho ≤ e)
     (zl : b.l ≤ z) (yn : 0 ≤ y) (yl : y ≤ 1)
     (outside : (1-rho)*(rho+z-y) ≤ (b.v+b.B/2)*(1-y)) : b.x ≤ y := by
-  rcases b.forced with h|h
-  · rw [h]; exact yn
+  rcases b.forced with hx|hx
+  · rw [hx]; exact yn
   have E : 0 < 1-e := by norm_num [e]
-  have R : 0 < 1-rho := by linarith only [E,re]
+  have R : 0 < 1-rho := E.trans_le (sub_le_sub_left re 1)
   have v : 0 ≤ b.v+b.B/2 := by linarith only [b.vp,b.Bp]
-  have r1 := mul_nonneg R.le (sub_nonneg.mpr zl)
-  have r2 := mul_nonneg R.le rp.le
-  have r3 : 0 ≤ (1-(b.v+b.B/2)/(1-e)) := sub_nonneg.mpr b.forcedDen.le
-  have h' : (1-rho)*(b.l-y) ≤ (b.v+b.B/2)*(1-y) := by
-    linarith only [outside,r1,r2]
-  by_cases hy : y ≤ b.l
-  · have k := mul_nonneg (sub_nonneg.mpr re) (sub_nonneg.mpr hy)
-    have h'' : (1-e)*(b.l-y) ≤ (b.v+b.B/2)*(1-y) := by linarith only [h',k]
-    have div : ((b.v+b.B/2)/(1-e))*(1-y) = ((b.v+b.B/2)*(1-y))/(1-e) := by ring
-    have hh : b.l-y ≤ ((b.v+b.B/2)/(1-e))*(1-y) := by
-      rw [div]; apply (le_div_iff₀ E).mpr; linarith only [h'']
-    exact le_of_mul_le_mul_left (show (1-(b.v+b.B/2)/(1-e))*b.x ≤
-      (1-(b.v+b.B/2)/(1-e))*y by linarith only [h,hh]) (sub_pos.mpr b.forcedDen)
-  · have hpos : 0 ≤ (b.v+b.B/2)/(1-e) := div_nonneg v E.le
-    have k := mul_nonneg hpos (show 0 ≤ 1-b.l by
-      have hg : g < (1:ℝ) := by norm_num [g]
-      linarith only [b.lu,b.ug,hg])
-    have hx : b.x ≤ b.l := by
-      apply le_of_mul_le_mul_left _ (sub_pos.mpr b.forcedDen)
-      linarith only [h,k]
-    exact hx.trans (le_of_not_ge hy)
+  have tpos : 0 ≤ (b.v+b.B/2)/(1-e) := div_nonneg v E.le
+  have first : (1-rho)*(b.l-y) ≤ (b.v+b.B/2)*(1-y) := by
+    have h : b.l-y ≤ rho+z-y := by linarith only [zl,rp]
+    exact (mul_le_mul_of_nonneg_left h R.le).trans outside
+  have hh : b.l-y ≤ ((b.v+b.B/2)/(1-e))*(1-y) := by
+    by_cases hy : y ≤ b.l
+    · have h := (mul_le_mul_of_nonneg_right (sub_le_sub_left re 1) (sub_nonneg.mpr hy)).trans first
+      have div : ((b.v+b.B/2)/(1-e))*(1-y) = ((b.v+b.B/2)*(1-y))/(1-e) := by ring
+      rw [div]
+      apply (le_div_iff₀ E).mpr
+      linarith only [h]
+    · exact (sub_nonpos.mpr (le_of_not_ge hy)).trans (mul_nonneg tpos (sub_nonneg.mpr yl))
+  have hy : b.l-(b.v+b.B/2)/(1-e) ≤ (1-(b.v+b.B/2)/(1-e))*y := by
+    linarith only [hh]
+  exact (mul_le_mul_left₀ (sub_pos.mpr b.forcedDen)).mp (hx.trans hy)
 
 /-- The final guard extends from the endpoints of the certified rectangle. -/
-theorem row_conflict {w q c D z y u x A : ℝ}
-    (qp : 0 < q) (ql : q < 1) (zu : z ≤ u)
-    (xn : 0 ≤ x) (xy : x ≤ y) (yA : y ≤ A) (AD : A < D)
+theorem row_conflict {q c D z y u x A : ℝ}
+    (_qp : 0 < q) (ql : q < 1) (zu : z ≤ u)
+    (_xn : 0 ≤ x) (xy : x ≤ y) (yA : y ≤ A) (AD : A < D)
     (final : u < q*(c+u)+D*x-x^2/2) :
     z < q*(c+z)+D*y-y^2/2 := by
   have h1 := mul_nonneg (sub_nonneg.mpr ql.le) (sub_nonneg.mpr zu)
   have h2 := mul_nonneg (sub_nonneg.mpr xy)
     (show 0 ≤ D-(y+x)/2 by linarith only [xy,yA,AD])
-  nlinarith only [final,h1,h2]
+  have eq : (q*(c+z)+D*y-y^2/2-z)-(q*(c+u)+D*x-x^2/2-u) =
+      (1-q)*(u-z)+(y-x)*(D-(y+x)/2) := by ring
+  have h := add_nonneg h1 h2
+  linarith only [eq,h,final]
 
 /-- Local truncation: if a row has an integral number of marks and the
 normalized floor can pay every sufficiently small subset, it pays all of them. -/
@@ -138,6 +157,11 @@ theorem truncation {rho w W q z y f : ℝ} {M : ℕ}
   have low := mul_le_mul_of_nonneg_left lo qp.le
   have d := mul_nonneg (sub_nonneg.mpr re) yn
   have zz := mul_nonneg rp.le zn
-  nlinarith only [upper,strict,p,low,d,zz]
+  have H : (1-rho)*(y-z)+q*(1-2*e-W-2*q+z-2*y)-(w*y+y^2/2) ≤ 0 := by
+    linarith only [p,upper,low]
+  have eq : q*(1-2*e-W-2*q+z)+(1-e-w-2*q)*y-y^2/2-z =
+      ((1-rho)*(y-z)+q*(1-2*e-W-2*q+z-2*y)-(w*y+y^2/2))-(e-rho)*y-rho*z := by ring
+  exfalso
+  linarith only [strict,eq,H,d,zz]
 
 end Credit2288

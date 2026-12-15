@@ -94,13 +94,14 @@ private lemma holes_filled {C B : Finset V} (sub : C ⊆ B) (x : V) :
     M.ρ*((holes M.G B x).card:ℝ) ≤
       M.ρ*((holes M.G C x).card:ℝ)+M.mass (B\C) := by
   have eq := holes_union M.G (show Disjoint C (B\C) from sdiff_disjoint.symm) x
-  rw [union_sdiff_of_subset sub,Nat.cast_add] at eq
+  rw [union_sdiff_of_subset sub] at eq
+  have eq' : ((holes M.G B x).card:ℝ) = (holes M.G C x).card+(holes M.G (B\\C) x).card := by exact_mod_cast eq
   have bd := mul_le_mul_of_nonneg_left
     (show ((holes M.G (B\C) x).card:ℝ) ≤ (B\C).card by exact_mod_cast card_le_card (filter_subset ..)) M.pos.le
   unfold mass
   -- The cardinal identity is a natural-number equality before casting.
-  norm_cast at eq
-  nlinarith only [eq,bd]
+  rw [eq',mul_add]
+  linarith only [bd]
 
 private lemma pay_small_marks {C B S : Finset V} {W q z y : ℝ}
     (rate : M.ρ*r=1) (low : Floor M.G r) (sub : C ⊆ B)
@@ -162,7 +163,9 @@ theorem deficit_weighted (hr : 3807 ≤ r) (hn : Fintype.card V=r^2+1)
   let z := fun j => 1-M.mass (C j)
   have re : M.ρ ≤ e := by
     have h := mul_le_mul_of_nonneg_left (show (3807:ℝ) ≤ r by exact_mod_cast hr) M.pos.le
-    norm_num [e]; linarith only [h,rate]
+    change M.ρ ≤ 1/(3807:ℝ)
+    apply (le_div_iff₀ (by norm_num : (0:ℝ)<3807)).mpr
+    linarith only [h,rate]
   obtain ⟨nn,total,_⟩ := M.deficits piv hn rate
   have low := M.row_floor rate floor
   by_contra! no
@@ -212,8 +215,8 @@ theorem deficit_weighted (hr : 3807 ≤ r) (hn : Fintype.card V=r^2+1)
         simpa [t,ki,mul_comm] using (show M.ρ+z k*z i < c*a by linarith only [h,re,cross])
       have h := mul_le_mul (light k kp ki) (light l lp li) (nn l lp) b.hn
       simpa [t,ki,li] using (show M.ρ+z k*z l < c*c by linarith only [h,re,small])
-    have big := prod.trans (mul_lt_mul_of_pos_of_nonneg
-      (fl t k (tp k).le).2 (fl t l (tp l).le).2.le (tp l) (by positivity))
+    have big := prod.trans ((mul_lt_mul_of_pos_right (fl t k (tp k).le).2 (tp l)).trans_le
+      (mul_le_mul_of_nonneg_left (fl t l (tp l).le).2.le (by positivity)))
     have leq : M.ρ^2*((r:ℝ)+((r-(C k).card:ℕ):ℝ)*((r-(C l).card:ℕ):ℝ)) = M.ρ+z k*z l := by
       calc
         _ = M.ρ*(M.ρ*r)+(M.ρ*((r-(C k).card:ℕ):ℝ))*(M.ρ*((r-(C l).card:ℕ):ℝ)) := by ring
@@ -236,14 +239,15 @@ theorem deficit_weighted (hr : 3807 ≤ r) (hn : Fintype.card V=r^2+1)
   let y := fun k => M.mass (X k)
   have yb (k) (kp : k ∈ P) : M.mass (B k)=1-z k+y k := by
     have h := M.mass_sub (sub k kp)
-    dsimp [X,y,z] at *
+    dsimp [X,y,z]
     linarith only [h]
   have hole (k) (kp : k ∈ P) (x) (hx : x ∈ B k) :
       M.ρ*((holes M.G (C k) x).card:ℝ) ≤ w k := by
     have h := assigned k kp x hx
     have up : ((holes M.G (C k) x).card:ℝ) ≤ (threshold w k:ℝ)-1 := by
       have hh : (holes M.G (C k) x).card + 1 ≤ threshold w k := by omega
-      exact_mod_cast hh |> fun q => by linarith only [q]
+      have q : ((holes M.G (C k) x).card:ℝ)+1 ≤ (threshold w k:ℝ) := by exact_mod_cast hh
+      linarith only [q]
     exact (mul_le_mul_of_nonneg_left up M.pos.le).trans (fl w k (nnw k).le).1
   have cap (k) (kp : k ∈ P) : y k ≤ A k := by
     have sep : Disjoint (C k) (X k) := sdiff_disjoint.symm
@@ -300,9 +304,10 @@ theorem deficit_weighted (hr : 3807 ≤ r) (hn : Fintype.card V=r^2+1)
   have marked (k) (kp : k ∈ P) (x) (hx : x ∈ L k) :
       M.ρ*((holes M.G (C k) x).card:ℝ) ≤ (1-z k+W k)/2 := by
     have hj : 2*J k ≤ (C k).card+threshold W k-1 := by dsimp [J];omega
-    have hn' : 1 ≤ (C k).card+threshold W k := by dsimp [threshold];omega
+    have hh : 2*J k+1 ≤ (C k).card+threshold W k := by dsimp [J,threshold] at *;omega
+    have hr' : (2:ℝ)*(J k:ℝ)+1 ≤ ((C k).card:ℝ)+(threshold W k:ℝ) := by exact_mod_cast hh
     have t := mul_le_mul_of_nonneg_left (show (2:ℝ)*(J k:ℝ) ≤
-      ((C k).card:ℝ)+(threshold W k:ℝ)-1 by exact_mod_cast hj) M.pos.le
+      ((C k).card:ℝ)+(threshold W k:ℝ)-1 by linarith only [hr']) M.pos.le
     have h := mul_le_mul_of_nonneg_left (show ((holes M.G (C k) x).card:ℝ) ≤ J k by exact_mod_cast marks k kp x hx) M.pos.le
     have eq : M.ρ*((C k).card:ℝ)=1-z k := by dsimp [z,mass];ring
     linarith only [t,h,eq,(fl W k (nnW k).le).1]

@@ -1,0 +1,24 @@
+name: V41B exact routing and deletion certificates
+on:
+  push:
+    branches: [v41-routing999]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scalar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 v41/routing_verify.py
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Kernel check scalar and integer statements
+        run: |
+          lean +leanprover/lean4:v4.32.0 -DwarningAsError=true v41/RoutingScalar.lean | tee routing.log
+          if grep -q sorryAx routing.log; then exit 1; fi

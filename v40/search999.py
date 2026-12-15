@@ -95,7 +95,7 @@ def evaluate(v,n,keep,a,m,tail,u,offset,R,details=False):
     try:
         # Basic domain checks prior to divisions.
         add("domain",L-2,Q-2*a,q-Q,1-V-a,1-(m+e)/2-V,V-2*l,w, l-w,q,1-q-2*e,x,.3-x,2*s-e,1-2*s)
-        if min(values)<0:return (min(values),names[values.index(min(values))],None) if details else min(values)
+        if min(values)<0:return (-10000+min(values),names[values.index(min(values))],None) if details else -10000+min(values)
         r.p0=pad(a,e,w);r.p=pad(a,e,V)
         P=1/(1-w-r.p0)
         lo=lower(r,e);r.p1=pad(a,e,lo);r.p2=pad(a,e,2*lo)
@@ -106,7 +106,7 @@ def evaluate(v,n,keep,a,m,tail,u,offset,R,details=False):
             (Q*(lo-e-Q/2)+saved-2*a*lo-sq(a)/2 if lo<l-1e-13 else 1),
             w*w-a*a-e,q*(l+a-e-q/2)-a,l-xi-e,s-l+xi,s-w-a*P,V+a*P-s,
             1-a-l-w,1-a-xi-w-s,1-L*zero.cap,1-one.cap,1-two.cap)
-        if min(values)<-.03:return (min(values),names[values.index(min(values))],None) if details else min(values)
+        if min(values)<-.03:return (-1000+min(values),names[values.index(min(values))],None) if details else -1000+min(values)
         firstA=min(tail,1-u+x);firstEta=min(firstA*(P-1),(1-u)*(1-1/P))
         def err(t,d):
             z=t*zero.c*(1+d-u)
@@ -226,7 +226,7 @@ def evaluate(v,n,keep,a,m,tail,u,offset,R,details=False):
         if not math.isfinite(score):score=-100
         return (score,names[values.index(min(values))],U) if details else score
     except (ValueError,ZeroDivisionError,OverflowError, FloatingPointError):
-        return (-10.0,"domain_exception",None) if details else -10.
+        return (-2000.0,"domain_exception",None) if details else -2000.
 def bounds(a,m,R):
     e=1/R
     return [(math.sqrt(a*a+e)+1e-7,.13),(.10,.40),(.45,min(.83,1-(m+e)/2-.0001)),(.12,.32),(.12,.4),(.008,.20),(2*a+.0001,.35),(2.00001,6.0)]
@@ -252,16 +252,17 @@ def main():
         fun=lambda v:-evaluate(v,*args)
         bb=bounds(a,m,R);old=np.array([min(h,max(l,x)) for x,(l,h) in zip(old,bb)])
         initial=evaluate(old,*args,details=True)
+        baseline=evaluate([float(getattr(r,k)) for k in ['w','s','V','l','q','x','Q','mult']],n,keep,a,m,float(tail),float(u),off,1900,details=True)
         result=minimize(fun,old,method="Powell",bounds=bb,options={"maxiter":70,"maxfev":4500,"xtol":1e-7,"ftol":1e-6})
         best=result.x if fun(result.x)<fun(old) else old
         # A separate global search avoids mistaking a local stationary point for infeasibility.
         if fun(best)>=-1e-7:
-            result2=differential_evolution(fun,bb,seed=617+int(raw["row"]),popsize=7,maxiter=70,tol=1e-6,polish=False,x0=best)
+            result2=differential_evolution(fun,bb,seed=617+int(raw["row"]),popsize=12,maxiter=180,tol=1e-6,polish=False,x0=best)
             if fun(result2.x)<fun(best):best=result2.x
             result3=minimize(fun,best,method="Powell",bounds=bb,options={"maxiter":60,"maxfev":3500,"xtol":1e-8,"ftol":1e-7})
             if fun(result3.x)<fun(best):best=result3.x
         fin=evaluate(best,*args,details=True)
-        item=dict(row=int(raw["row"]),block=int(raw["block"]),offset=off,n=n,K=n+off,initial=initial,final=fin,params=best.tolist(),float_candidate=fin[0]>0)
+        item=dict(row=int(raw["row"]),block=int(raw["block"]),offset=off,n=n,K=n+off,baseline1900=baseline,initial=initial,final=fin,params=best.tolist(),float_candidate=fin[0]>0)
         if fin[0]>0:
             try:
                 term,U=make_exact(raw,best,R,tail,u)

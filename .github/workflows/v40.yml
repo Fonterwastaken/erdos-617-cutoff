@@ -18,6 +18,7 @@ jobs:
           curl -fL --retry 3 'https://zenodo.org/api/records/25251931/files/Tilley-Erdos617-1900-Lean.zip/content' -o tilley.zip
           echo 'bc75df1e012840b244e34ee0edf19dfe  tilley.zip' | md5sum -c
           python3 v40/inspect.py tilley.zip
+          python3 v40/probe_rows.py tilley.zip
       - name: Run independent exact structural checks
         if: always()
         run: python3 v40/structural.py

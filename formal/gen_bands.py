@@ -3,11 +3,11 @@ from pathlib import Path
 from fractions import Fraction as F
 import json,sys
 data=json.loads(Path(sys.argv[1]).read_text())
-assert data["R"]==3807 and F(data["g"])==F(143,625)
+assert data["R"]==3800 and F(data["g"])==F(143,625)
 def lit(x):
     x=F(x)
     return str(x.numerator) if x.denominator==1 else f"({x.numerator}/{x.denominator})"
-e=F(1,3807);g=F(143,625)
+e=F(1,3800);g=F(143,625)
 out=["module\npublic import Credit2288Scalar\n@[expose] public section\nnoncomputable section\nnamespace Credit2288\nset_option maxHeartbeats 2000000"]
 prev=F(0);bs=[]
 for i,(l,u,*p) in enumerate(data["rows"],1):

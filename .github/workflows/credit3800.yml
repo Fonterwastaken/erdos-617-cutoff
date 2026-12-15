@@ -1,0 +1,62 @@
+name: Credit 2288 at 3800 and cutoff 9300 regression
+on:
+  push:
+    branches: [v35b-credit3800]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unconditional:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exact arithmetic and pinned reconstruction
+        run: |
+          python3 v33b/verify.py
+          python3 v35a/verify_credit3800.py
+          git clone --no-checkout https://github.com/Robby955/erdos-617-fixed-cases.git upstream
+          git -C upstream checkout --detach ae193aeb7acba177219a70394197460b6ce2701d
+          cd upstream/cutoff-9825
+          python3 -IBS prepare.py
+      - name: Integrate 9300 and formal pair theorem
+        run: |
+          python3 generate_overlay_9300.py upstream/cutoff-9825/project overlay
+          python3 integrate_9300.py upstream/cutoff-9825/project/lean upstream/cutoff-9825/sources.sha256 candidate overlay
+          python3 formal/patch_pair.py candidate
+          cp formal/Credit2288Scalar.lean formal/Credit2288Graph.lean formal/Final9300.lean candidate/
+          python3 formal/gen_bands.py v35a/weighted_3800_2288.json candidate/Credit2288Bands.lean
+          printf '\n[[lean_lib]]\nname = "Credit2288Scalar"\n[[lean_lib]]\nname = "Credit2288Bands"\n[[lean_lib]]\nname = "Credit2288Graph"\n[[lean_lib]]\nname = "Final9300"\n' >> candidate/lakefile.toml
+      - name: Install Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build unconditional theorem
+        working-directory: candidate
+        run: |
+          set -o pipefail
+          lake exe cache get
+          lake build +Final9300 2>&1 | tee ../unconditional-build.log
+          lake env lean -DwarningAsError=true Credit2288Graph.lean 2>&1 | tee ../credit3800-check.log
+          lake env lean -DwarningAsError=true Final9300.lean 2>&1 | tee ../unconditional-check.log
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          s=Path('../unconditional-check.log').read_text()
+          m=re.search(r"'Final9300\.missing' depends on axioms: \[(.*?)\]",s)
+          assert m and set(x.strip() for x in m[1].split(','))=={'propext','Classical.choice','Quot.sound'},s
+          print('Verified exact allowed axiom set')
+          PY
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unconditional-9300-replay
+          path: |
+            credit3800-check.log
+            unconditional-build.log
+            unconditional-check.log
+            candidate/INTEGRATION_RECEIPT.json
+          if-no-files-found: warn

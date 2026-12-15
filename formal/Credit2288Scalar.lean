@@ -5,7 +5,7 @@ noncomputable section
 open Finset
 open scoped Classical
 namespace Credit2288
-abbrev e : ℝ := 1/3807
+abbrev e : ℝ := 1/3800
 abbrev g : ℝ := 143/625
 structure Band where
   l : ℝ

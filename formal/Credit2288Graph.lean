@@ -158,16 +158,16 @@ private lemma marked_charge {B L : Finset V} (charge : V → ℝ)
 
 /-- Full weighted pair-credit bridge. No extra graph axioms or sorry.
 This source is a proof candidate until its kernel replay is green. -/
-theorem deficit_weighted (hr : 3807 ≤ r) (hn : Fintype.card V=r^2+1)
+theorem deficit_weighted (hr : 3800 ≤ r) (hn : Fintype.card V=r^2+1)
     (rate : M.ρ*r=1) (floor : M.Floors r) {P : Finset V} (piv : Pivots M.G P r) :
     ∃ i ∈ P, ∃ j ∈ P, i ≠ j ∧ g <
       (1-M.mass (singles M.G P i))+(1-M.mass (singles M.G P j)) := by
   let C := singles M.G P
   let z := fun j => 1-M.mass (C j)
   have re : M.ρ ≤ e := by
-    have h := mul_le_mul_of_nonneg_left (show (3807:ℝ) ≤ r by exact_mod_cast hr) M.pos.le
-    change M.ρ ≤ 1/(3807:ℝ)
-    apply (le_div_iff₀ (by norm_num : (0:ℝ)<3807)).mpr
+    have h := mul_le_mul_of_nonneg_left (show (3800:ℝ) ≤ r by exact_mod_cast hr) M.pos.le
+    change M.ρ ≤ 1/(3800:ℝ)
+    apply (le_div_iff₀ (by norm_num : (0:ℝ)<3800)).mpr
     linarith only [h,rate]
   obtain ⟨nn,total,_⟩ := M.deficits piv hn rate
   have low := M.row_floor rate floor

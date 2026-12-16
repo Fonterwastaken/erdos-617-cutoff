@@ -79,7 +79,9 @@ theorem privateClique (adj : V → V → Prop)
     · subst v; rw [hxs]
     · subst v; rw [hys]
   have hh := supportBound adj sym p hp hmax {x,y} {j} (pairIndependent adj sym x y hn) hs
-  simp [hne] at hh
+  have htwo : ({x,y}:Finset V).card=2 := by simp [hne]
+  rw [htwo,Finset.card_singleton] at hh
+  omega
 
 /-- A common missed list of actual private vertices. The disjointness
     condition is automatic in the routing application (different owner). -/

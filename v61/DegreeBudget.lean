@@ -48,8 +48,8 @@ theorem dominant89 (R f g b t : Rat) (hR : 0<R) (hb : b≤47/1000*R)
     89/100*R<g := by
   have hGt := mul_lt_mul_of_pos_right hf (show 0<t by linarith)
   rw [hprod] at hGt
-  have hqR := mul_le_mul_of_nonneg_left ht hR.le
-  have hgq : (503:Rat)/1000*R<g := lt_of_le_of_lt hqR hGt
+  have hqR := mul_le_mul_of_nonneg_right ht hR.le
+  have hgq : (503:Rat)/1000*R<g := by nlinarith
   have hgpos : 0<g := lt_trans (mul_pos (by decide +kernel) hR) hgq
   have hp := mul_lt_mul_of_pos_right hGt hgpos
   have hd := mul_le_mul_of_nonneg_left hdef hR.le

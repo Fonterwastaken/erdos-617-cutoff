@@ -1,0 +1,50 @@
+name: V61 sampled contacts and joint reserve
+on:
+  push:
+    branches: [v61-medium-contact]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 v60/verify.py
+          python3 v61/verify.py
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: 81a5d257c8e410db227a6665ed08f64fea08e997
+          path: mathlib
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Kernel check sampled contacts and joint payment
+        working-directory: mathlib
+        run: |
+          set -o pipefail
+          lake exe cache get Mathlib.Combinatorics.Hall.Finite Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Tactic.Ring Mathlib.Tactic.Linarith Mathlib.Data.Rat.Floor
+          { printf 'import Mathlib.Tactic.Ring\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Data.Rat.Floor\n'; cat ../v56/HallSelector.lean; tail -n +4 ../v60/CrossContact.lean; tail -n +3 ../v61/SampledContact.lean; } > SampledCombined.lean
+          lake env lean -DwarningAsError=true -o SampledCombined.olean SampledCombined.lean | tee sampled.log
+          if grep -q sorryAx sampled.log; then exit 1; fi
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' sampled.log)" -eq 57
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v61-kernel
+          path: mathlib/sampled.log
+          if-no-files-found: warn

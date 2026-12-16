@@ -70,8 +70,8 @@ theorem privateClique (adj : V → V → Prop)
   classical
   intro x hx y hy hne
   by_contra hn
-  have hxs := (mem_privateVertices adj p j x).mp hx
-  have hys := (mem_privateVertices adj p j y).mp hy
+  have hxs := (mem_private adj p j x).mp hx
+  have hys := (mem_private adj p j y).mp hy
   have hs : ∀ v ∈ ({x,y}:Finset V), V56.supports adj p v⊆({j}:Finset L) := by
     intro v hv
     simp only [Finset.mem_insert,Finset.mem_singleton] at hv

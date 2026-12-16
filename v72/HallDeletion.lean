@@ -5,7 +5,7 @@ set_option linter.unusedSectionVars false
 variable {L V : Type} [DecidableEq L] [DecidableEq V]
 
 /-- At most one blocked candidate per selected vertex leaves a representative. -/
-theorem avoidOne (adj : V → V → Prop) (S C : Finset V)
+theorem avoidOne (adj : V → V → Prop) [DecidableRel adj] (S C : Finset V)
     (hsize : S.card<C.card)
     (hcontact : ∀ x∈S, (C.filter (fun y=>adj x y)).card≤1) :
     ∃ y∈C, ∀ x∈S, ¬adj x y := by
@@ -29,7 +29,7 @@ theorem avoidOne (adj : V → V → Prop) (S C : Finset V)
 
 /-- Greedy representatives in disjoint full rows. Each vertex outside a row
     forbids at most one candidate in that row. -/
-theorem greedyRows (adj : V → V → Prop)
+theorem greedyRows (adj : V → V → Prop) [DecidableRel adj]
     (sym : ∀ ⦃x y : V⦄, adj x y → adj y x)
     (C : L→Finset V) (T : Finset V) (J : Finset L) (r : Nat)
     (hsize : T.card+J.card≤r)
@@ -131,7 +131,7 @@ variable [Fintype L] [Fintype V]
 
 /-- Actual graph first deletion: all selected full rows are avoided by
     the surviving set, and every surviving vertex keeps a support. -/
-theorem firstDeletion (adj : V → V → Prop)
+theorem firstDeletion (adj : V → V → Prop) [DecidableRel adj]
     (sym : ∀ ⦃x y : V⦄, adj x y → adj y x) (p : L ↪ V)
     (hp : V56.Independent adj (Finset.univ.map p))
     (hmax : ∀ S : Finset V, V56.Independent adj S → S.card≤Fintype.card L)

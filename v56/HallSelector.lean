@@ -155,7 +155,7 @@ theorem sumNatMono {X : Type} (s : Finset X) (f g : X → Nat)
     (h : ∀ x ∈ s, f x ≤ g x) :
     (∑ x ∈ s, f x) ≤ ∑ x ∈ s, g x := by
   classical
-  refine Finset.induction_on (p := fun t => (∀ x ∈ t, f x ≤ g x) →
+  refine Finset.induction_on (motive := fun t => (∀ x ∈ t, f x ≤ g x) →
     (∑ x ∈ t, f x) ≤ ∑ x ∈ t, g x) s ?_ ?_ h
   · intro _
     simp

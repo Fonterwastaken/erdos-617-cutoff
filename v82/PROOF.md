@@ -112,3 +112,34 @@ Consequently V79 coverage is enlarged by explicit incidence conditions, but no e
 ## 7. Verification scope
 
 IncidencePayment.lean checks the abstract finite envelope and its concavity, touching-pair bound, integer scaling, uniform payment implication and selected rational families. receiver.py is an exact arithmetic replay, not an exhaustive graph feasibility solver. The finite graph routing, sampling, Turan group owner cap and all support-profile coverage are not a complete Lean original-statement proof. Check the V82 CI result before counting its ten new declarations as a passed full audit.
+
+## 8. V82B — a linear lower budget for every support size
+
+The earlier V81e gave only a square-root lower bound for arbitrary supports. The incidence argument improves it to
+    D > (499/10000)*(r-1)
+uniformly for r>=998, with no restriction on the maximum support size or rank.
+
+Suppose d=D/R<=c=499/10000, and write t=h/R<=d because B=D-1>=h. For any label subset J, each normalized cross-quota row sum is at most
+    (B/R)^2/4+(h-1)/R <= c*c/4+t.
+Indeed the deficit product row sum is at most (b_i/R)*(B/R-b_i/R), bounded by the square of the total normalized deficit divided by four. Thus the independent-transversal recurrence of section 2 gives the safe COMMON normalized thresholds
+    X=P=sqrt(c*c+4*t)
+for every supported missed-list collection, and every common alternate missed-list collection. This is valid for unrestricted support size, as both collections involve at most h labels.
+
+Put L=8991/20000=.44955. Exact arithmetic gives L*L>=c*c+4*c, so X<=L. If o_i is normalized owner count, the quota and the upper cost X*o_i+o_i*o_i/2 imply
+    o_i*(1-X-o_i/2)<=b_i/R.
+Since o_i<=d<=c, and b_i<=D-h (all other deficits at least one), this implies
+    o_i*(1-L-c/2)<=c-t.
+Let U=max_i o_i, then the same bound holds for U.
+
+We have 3*L<=4*(1-L-c/2), and
+    2*L*(L-X) >= (L-X)*(L+X)
+                  >=4*(c-t)
+                  >=4*(1-L-c/2)*U
+                  >=3*L*U.
+Divide by L>0: 3*U+2*X<=2*L.
+
+For any receiver, choose all sampling denominators beta_ij at most (U+X)*R (and at least the corresponding incidence bounds). Because every nonprivate vertex has exactly one owner, Z_j/R<=a_j/R<=d<=c. The contact coefficient obeys T_j/R>=1-e-P-2U. The xi=1 sampling inequality therefore pays every receiver if
+    3*U+X+P+2*c+e<=1.
+But X=P, e<=1/997, and
+    3*U+2*X+2*c+e <= 2*L+2*c+1/997 < 1.
+Contradiction by summing the reserves. The analytic inequality is the Lean theorem linearLowBudget; the preceding graph bounds and sampling are written derivations. At r=998, the conclusion is D>=50. This improves the arbitrary-support lower bound D>=24 from V81. The higher-support branch with D>=50 is not thereby excluded.

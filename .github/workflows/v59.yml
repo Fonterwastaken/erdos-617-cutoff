@@ -1,0 +1,48 @@
+name: V59 component-local selector
+on:
+  push:
+    branches: [v59-component-selector]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 v59/verify.py
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: 81a5d257c8e410db227a6665ed08f64fea08e997
+          path: mathlib
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Kernel check selector lemmas
+        working-directory: mathlib
+        run: |
+          set -o pipefail
+          lake exe cache get Mathlib.Combinatorics.Hall.Finite Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Data.Finset.Prod Mathlib.Tactic.Linarith
+          { printf 'import Mathlib.Data.Finset.Prod\nimport Mathlib.Tactic.Linarith\n'; cat ../v56/HallSelector.lean; tail -n +3 ../v59/Component.lean; } > ComponentCombined.lean
+          lake env lean -DwarningAsError=true -o ComponentCombined.olean ComponentCombined.lean | tee component.log
+          if grep -q sorryAx component.log; then exit 1; fi
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' component.log)" -eq 22
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v59-kernel
+          path: mathlib/component.log
+          if-no-files-found: warn

@@ -155,6 +155,106 @@ theorem weightedSquare (s n p M S : Int)
     have hneg := mul_neg_of_pos_of_neg hpos (show S*S*(p+n)+M*M*s-2*S*M*n<0 by omega)
     omega
 
+
+/-- Three-anchor composition constraint. If b and c both have no k-edge
+    into A except possibly to a, an exterior x missing k into A,b,c
+    forces the edge b,c to have colour k. -/
+theorem triangleForce (paint : V→V→K) (r : Nat) (k : K)
+    (sym : ∀ a b, paint a b=paint b a)
+    (hcap : ∀ S : Finset V, S.card=r+1 → ∀ l : K,
+      ∃ a∈S, ∃ b∈S, a≠b ∧ paint a b=l)
+    (A : Finset V) (a b c x : V) (ha : a∈A) (hsize : A.card+1=r)
+    (hA : V56.Independent (fun u v=>paint u v=k) A)
+    (hb : b∉A) (hc : c∉A) (hx : x∉A)
+    (hbc : b≠c) (hxb : x≠b) (hxc : x≠c)
+    (hmb : ∀ z∈A.erase a, paint b z≠k)
+    (hmc : ∀ z∈A.erase a, paint c z≠k)
+    (hmx : ∀ z∈A, paint x z≠k)
+    (hxbk : paint x b≠k) (hxck : paint x c≠k) :
+    paint b c=k := by
+  classical
+  by_contra hn
+  let U := insert x (A.erase a)
+  have hxn : x∉A.erase a := fun h=>hx (Finset.mem_of_mem_erase h)
+  have hUcard : U.card=A.card := by
+    change (insert x (A.erase a)).card=_
+    rw [Finset.card_insert_of_notMem hxn,Finset.card_erase_of_mem ha]
+    have hpos : 0<A.card := Finset.card_pos.mpr ⟨a,ha⟩
+    omega
+  have hiU : V56.Independent (fun u v=>paint u v=k) U := by
+    intro u hu v hv hne h
+    rcases Finset.mem_insert.mp hu with e|hu <;> rcases Finset.mem_insert.mp hv with f|hv
+    · subst u; subst v; exact hne rfl
+    · subst u; exact hmx v (Finset.mem_of_mem_erase hv) h
+    · subst v; exact hmx u (Finset.mem_of_mem_erase hu) ((sym x u).trans h)
+    · exact hA u (Finset.mem_of_mem_erase hu) v (Finset.mem_of_mem_erase hv) hne h
+  have hiW : V56.Independent (fun u v=>paint u v=k) ({b,c}:Finset V) := by
+    intro u hu v hv hne h
+    rcases Finset.mem_insert.mp hu with e|hu <;> rcases Finset.mem_insert.mp hv with f|hv
+    · subst u; subst v; exact hne rfl
+    · subst u; have e := Finset.mem_singleton.mp hv; subst v; exact hn h
+    · subst v; have e := Finset.mem_singleton.mp hu; subst u; exact hn ((sym b c).trans h)
+    · have e := Finset.mem_singleton.mp hu; have f := Finset.mem_singleton.mp hv
+      subst u; subst v; exact hne rfl
+  have hd : Disjoint U ({b,c}:Finset V) := by
+    apply Finset.disjoint_left.mpr
+    intro z hz hzw
+    rcases Finset.mem_insert.mp hzw with e|hzw
+    · subst z
+      rcases Finset.mem_insert.mp hz with e|hz
+      · exact hxb e.symm
+      · exact hb (Finset.mem_of_mem_erase hz)
+    · have e := Finset.mem_singleton.mp hzw
+      subst z
+      rcases Finset.mem_insert.mp hz with e|hz
+      · exact hxc e.symm
+      · exact hc (Finset.mem_of_mem_erase hz)
+  have hmiss : ∀ y∈({b,c}:Finset V), ∀ z∈U, paint y z≠k := by
+    intro y hy z hz h
+    rcases Finset.mem_insert.mp hy with e|hy
+    · subst y
+      rcases Finset.mem_insert.mp hz with e|hz
+      · subst z; exact hxbk ((sym x b).trans h)
+      · exact hmb z hz h
+    · have e := Finset.mem_singleton.mp hy
+      subst y
+      rcases Finset.mem_insert.mp hz with e|hz
+      · subst z; exact hxck ((sym x c).trans h)
+      · exact hmc z hz h
+  have hh := commonMissRank paint r k sym hcap U {b,c} hd hiU hiW hmiss
+  have htwo : ({b,c}:Finset V).card=2 := by simp [hbc]
+  rw [hUcard,htwo] at hh
+  omega
+
+/-- Summation of colour-dependent capacities: the exact division-free
+    weighted Cauchy inequality, including zero-capacity individual colours. -/
+theorem jointMoment {I : Type} [DecidableEq I] (J : Finset I)
+    (s n p : I→Int) (S M P : Int)
+    (hS : 0<S) (hsumS : ∑ k∈J,s k=S)
+    (hsumM : ∑ k∈J,n k=M) (hsumP : ∑ k∈J,p k=P)
+    (hlocal : ∀ k∈J, 0≤s k ∧ 0≤n k ∧ 0≤p k+n k ∧
+      n k*n k≤s k*(p k+n k)) :
+    M*M≤S*(P+M) := by
+  classical
+  have hm (U : Finset I) (hU : U⊆J) :
+      ∑ k∈U,2*S*M*n k≤∑ k∈U,(S*S*(p k+n k)+M*M*s k) := by
+    induction U using Finset.induction_on with
+    | empty => simp
+    | @insert k U hk ih =>
+      rw [Finset.sum_insert hk,Finset.sum_insert hk]
+      have h := hlocal k (hU (Finset.mem_insert_self _ _))
+      have hh := weightedSquare (s k) (n k) (p k) M S h.1 h.2.1 h.2.2.2 h.2.2.1
+      have hi := ih ((Finset.subset_insert k U).trans hU)
+      omega
+  have hh := hm J Finset.Subset.rfl
+  rw [←Finset.mul_sum,Finset.sum_add_distrib,←Finset.mul_sum,←Finset.mul_sum,
+    Finset.sum_add_distrib,hsumS,hsumM,hsumP] at hh
+  by_contra hn
+  have hp := mul_neg_of_pos_of_neg hS (show S*(P+M)-M*M<0 by omega)
+  nlinarith
+
+#print axioms triangleForce
+#print axioms jointMoment
 #print axioms colourCap
 #print axioms commonMissRank
 #print axioms anchorHall

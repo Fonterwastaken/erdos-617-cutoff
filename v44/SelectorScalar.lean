@@ -184,4 +184,10 @@ theorem f12_9_0_8_0 : check 12 8 0 84 30 0 0 = true := by decide +kernel
 #print axioms f12_9_0_8_0
 theorem f12_9_0_9_0 : check 12 9 0 90 30 0 0 = true := by decide +kernel
 #print axioms f12_9_0_9_0
+/-- The arithmetic underlying the positive-component pigeonhole. -/
+theorem sumCapacity (r a b n m : Nat) (hn : n≤r*a) (hm : m≤r*b) :
+    n+m≤r*(a+b) := by
+  rw [Nat.mul_add]
+  omega
+#print axioms sumCapacity
 end V44

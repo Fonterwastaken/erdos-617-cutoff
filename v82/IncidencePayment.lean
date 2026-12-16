@@ -201,14 +201,30 @@ theorem linearLowBudget (e t X U : Rat)
       (show 0≤L-X by linarith)
   have h1 := mul_le_mul_of_nonneg_left hU (show (0:Rat)≤4 by decide)
   have h2 := mul_le_mul_of_nonneg_right hden hU0
-  have hp : 3*L*U≤2*L*(L-X) := by nlinarith
+  have hd := sub_le_sub hLs hXsq
+  have h3 : 4*(c-t)≤(L-X)*(L+X) := by
+    calc
+      _ = (c*c+4*c)-(c*c+4*t) := by ring
+      _ ≤ L*L-X*X := hd
+      _ = _ := by ring
+  have hp : 3*L*U≤2*L*(L-X) := by
+    calc
+      _ ≤ 4*(1-L-c/2)*U := h2
+      _ = 4*((1-L-c/2)*U) := by ring
+      _ ≤ 4*(c-t) := h1
+      _ ≤ (L-X)*(L+X) := h3
+      _ ≤ (L-X)*(2*L) := hm
+      _ = _ := by ring
   have hsum : 3*U+2*X≤2*L := by
     by_contra hn
     have hn' : 2*L<3*U+2*X := lt_of_not_ge hn
     have hz := mul_pos hLpos (sub_pos.mpr hn')
     nlinarith
   change 3*U+2*X+2*c+e<1
-  nlinarith
+  calc
+    _ ≤ (2*L+2*c)+1/997 := add_le_add (add_le_add_right hsum (2*c)) he
+    _ = 2*c+2*L+1/997 := by ring
+    _ < 1 := hgap
 
 #print axioms linearLowBudget
 #print axioms reserveZero

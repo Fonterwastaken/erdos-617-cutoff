@@ -241,6 +241,39 @@ theorem dispersed998 (Q b1 b2 : Int)
     (hbudget : (998+2-2*(b1+b2))*998+2*998-1+Q≤998*20*(20-1)+2*20) :
     False := by subst Q;subst b1;subst b2;omega
 
+
+/-- Higher supports consume weighted incidence budget. The unit-star
+    count from V76 remains sufficient after allowing such supports. -/
+theorem weightedRankCap (r h l k B D E t d2 I z p d c : Nat)
+    (hh : h=l+k) (hb : l+2*k≤B) (hB : B+1=D)
+    (hDE : D≤E) (hEr : E≤r)
+    (ht : t≤E-D) (hd2 : d2+t=D)
+    (hI : I=2*t+(E-D))
+    (hl : l=z+2*p+d+c) (hd : 2*c≤d)
+    (hcount : 2*z+3*p+2*d≤d2+I) :
+    8*h+4≤7*r := by omega
+
+/-- A reachable replacement closure decomposes into chains of at most
+    three ordinary unit labels separated by exceptional branching labels. -/
+theorem closureSize (u good bad chains k F : Nat)
+    (hu : u=good+bad) (hg : good≤3*chains)
+    (hb : bad≤k+F) (hc : chains≤1+k+2*F) :
+    u≤4*k+7*F+3 := by omega
+
+theorem weightedSparse (r k F u : Nat)
+    (hu : u≤4*k+7*F+3) (hr : r≤3*u+1) :
+    r≤12*k+21*F+10 := by omega
+
+/-- In a two-support frame with a strict degree-budget gap, any
+    pointwise cap on pivot improvement must pay for that gap. -/
+theorem forcedSwap (gap n improvement : Int)
+    (hgap : n*improvement<gap)
+    (hbudget : gap≤n*improvement) : False := by omega
+
+#print axioms weightedRankCap
+#print axioms closureSize
+#print axioms weightedSparse
+#print axioms forcedSwap
 #print axioms minimumWeight
 #print axioms tightWeight
 #print axioms privateWeight

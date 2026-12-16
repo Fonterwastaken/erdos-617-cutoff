@@ -91,4 +91,14 @@ theorem sat15_4 : selector 15 4 (118088950/998000000) = true := by decide +kerne
 #print axioms sat15_4
 theorem sat13_5 : selector 13 5 (109329777/998000000) = true := by decide +kernel
 #print axioms sat13_5
+theorem rankBridge (R S tail : Nat) (hs : 119*R < 400*S)
+    (ht : 705*R < 1000*tail) (h : S+tail≤R) : False := by omega
+theorem lightAt998 (b : Nat) (h : 1000*b≤47*997) : b≤46 := by omega
+theorem foreignAnchor (r : Nat) (hr : 3≤r) :
+    r*(r-1)+1 < (r-1)*(r+1) := by
+  rw [Nat.mul_add, Nat.mul_one, Nat.mul_comm (r-1) r]
+  omega
+#print axioms rankBridge
+#print axioms lightAt998
+#print axioms foreignAnchor
 end V53

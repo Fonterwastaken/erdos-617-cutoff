@@ -6,6 +6,9 @@ open Finset
 open scoped BigOperators
 namespace V56
 
+-- Suppress only the stylistic linter on redundant section typeclasses.
+set_option linter.unusedSectionVars false
+
 variable {L D : Type} [DecidableEq L]
 
 /-- Every label has a finite set of distinct slots. -/
@@ -58,18 +61,19 @@ theorem minimalDeficient_exists (q : V → Finset L) (S : Finset V)
     (h : Deficient q S) :
     ∃ T : Finset V, T ⊆ S ∧ MinimalDeficient q T := by
   classical
-  induction S using Finset.strongInductionOn with
-  | H S ih =>
-    by_cases hm : ∀ U : Finset V, U ⊂ S → ¬ Deficient q U
-    · exact ⟨S,Finset.Subset.rfl, h, hm⟩
-    · have hex : ∃ U : Finset V, U ⊂ S ∧ Deficient q U := by
-        by_contra hn
-        apply hm
-        intro U hu hd
-        exact hn ⟨U,hu,hd⟩
-      obtain ⟨U,hu,hdef⟩ := hex
-      obtain ⟨T,ht,hmin⟩ := ih U hu hdef
-      exact ⟨T,ht.trans hu.le,hmin⟩
+  refine Finset.strongInductionOn (p := fun S =>
+    Deficient q S → ∃ T : Finset V, T ⊆ S ∧ MinimalDeficient q T) S ?_ h
+  intro S ih h
+  by_cases hm : ∀ U : Finset V, U ⊂ S → ¬ Deficient q U
+  · exact ⟨S,Finset.Subset.rfl, h, hm⟩
+  · have hex : ∃ U : Finset V, U ⊂ S ∧ Deficient q U := by
+      by_contra hn
+      apply hm
+      intro U hu hd
+      exact hn ⟨U,hu,hd⟩
+    obtain ⟨U,hu,hdef⟩ := hex
+    obtain ⟨T,ht,hmin⟩ := ih U hu hdef
+    exact ⟨T,ht.trans hu.le,hmin⟩
 
 /-- Deleting any one member of a minimal deficient family proves unit excess. -/
 theorem unitDeficiency (q : V → Finset L) (T : Finset V)
@@ -146,6 +150,19 @@ theorem incidence (q : V → Finset L) (T : Finset V) :
       rw [← Finset.sum_filter]
       simp
 
+/-- Elementary monotonicity of finite sums of natural numbers. -/
+theorem sumNatMono {X : Type} (s : Finset X) (f g : X → Nat)
+    (h : ∀ x ∈ s, f x ≤ g x) :
+    (∑ x ∈ s, f x) ≤ ∑ x ∈ s, g x := by
+  classical
+  refine Finset.induction_on (p := fun t => (∀ x ∈ t, f x ≤ g x) →
+    (∑ x ∈ t, f x) ≤ ∑ x ∈ t, g x) s ?_ ?_ h
+  · intro _
+    simp
+  · intro a t ha ih ht
+    rw [Finset.sum_insert ha, Finset.sum_insert ha]
+    exact Nat.add_le_add (ht a (by simp)) (ih (fun x hx => ht x (by simp [hx])))
+
 /-- The at-most-two singleton lemma for an arbitrary finite minimal family. -/
 theorem atMostTwoSingletons (q : V → Finset L) (T : Finset V)
     (hm : MinimalDeficient q T)
@@ -156,7 +173,7 @@ theorem atMostTwoSingletons (q : V → Finset L) (T : Finset V)
     rw [incidence]
     calc
       2 * (T.biUnion q).card = ∑ l ∈ T.biUnion q, (2 : Nat) := by simp [Nat.mul_comm]
-      _ ≤ _ := Finset.sum_le_sum (fun l hl => labelTwice q T hm l hl)
+      _ ≤ _ := sumNatMono _ _ _ (fun l hl => labelTwice q T hm l hl)
   have hhi : (∑ x ∈ T, (q x).card) +
       (T.filter (fun x => (q x).card = 1)).card ≤ 2*T.card := by
     have hfilter : (T.filter (fun x => (q x).card=1)).card =
@@ -166,7 +183,7 @@ theorem atMostTwoSingletons (q : V → Finset L) (T : Finset V)
     rw [hfilter, ← Finset.sum_add_distrib]
     calc
       _ ≤ ∑ x ∈ T, (2 : Nat) := by
-        apply Finset.sum_le_sum
+        apply sumNatMono
         intro x hx
         have h := hq x hx
         split <;> omega
@@ -186,7 +203,7 @@ theorem atMostTwoLight {M : Type} [DecidableEq M] (q : V → Finset L)
   calc
     (T.biUnion light).card ≤ ∑ x ∈ T, (light x).card := Finset.card_biUnion_le
     _ ≤ ∑ x ∈ T, (if (q x).card=1 then 1 else 0 : Nat) := by
-      apply Finset.sum_le_sum
+      apply sumNatMono
       intro x hx
       obtain ⟨a,b⟩ := hq x hx
       split <;> omega
@@ -266,7 +283,7 @@ theorem extendPivots [Fintype L] (adj : V → V → Prop) (sym : Symmetric adj)
     intro x hx y hy ha
     obtain ⟨i,hi,he⟩ := Finset.mem_map.mp hy
     have hn : i ∉ U := (Finset.mem_sdiff.mp hi).2
-    exact hn (hws x hx ((mem_supports adj p x i).mpr (Or.inr (he ▸ ha))))
+    exact hn (hws x hx ((mem_supports adj p x i).mpr (Or.inr (he.symm ▸ ha))))
   have hdis : Disjoint W P := by
     apply Finset.disjoint_left.mpr
     intro x hx hy

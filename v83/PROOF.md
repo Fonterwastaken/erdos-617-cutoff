@@ -90,3 +90,35 @@ and hence D>.241*(r-1), since a_i<=D. At r=998, max a_i>=241 and D>=241, compare
 V82's first 179 audited declarations passed in run 49905794739. V82B's extra rational linearLowBudget proof previously failed; explicit ordered algebra and correct addition order were committed in V82 and this branch. Check the latest CI before treating the 180-declaration audit as passed. V83 adds nine declarations; initial compilation verified seven but found errors in the weighted residual and occupancy-count proof. The crucial corrected syntax explicitly sums (support cardinality minus 1) per vertex; the initial unparenthesized term was parsed as subtracting 1 after the entire sum. The corrected graph declaration and occupancy count require successful CI, not a claim based on the previous failed run.
 
 No proof establishes that every actual weighted core violates V78/V81, passes V82/V83, or violates the new deletion inequalities. Higher supports, lower/mid budgets and concentrated high-rank cores remain open. The 998 theorem cannot yet be derived unconditionally. See ROADMAP.md for prioritized acceptance gates. No Comparator on the original unconditional theorem or record announcement is justified.
+
+## 6. V83C — new uniform degree budget and extra rank-22 band
+
+Let T be the sum of degree deficits t_v=(r-deg(v))_+ over exact doubles, and S=sum S_i the total private degree surplus. Suppose 5E<=4r. For a low-degree exact double v, (83.4) gives
+    S_i+S_j >= (t_v+delta)*(L+t_v),
+    delta=r-E+2, L=r-b_i-b_j>=r-D+1>=r-E.
+Put g=r-E>=0. Both factors are >=t_v+g. Since (t_v-g)^2>=0,
+    S_i+S_j >= (t_v+g)^2 >= 4*g*t_v >= D*t_v,
+where 4g>=E>=D by 5E<=4r. Sum over all low-degree exact doubles. Each S_i is counted at most D times, so D*S>=D*T and S>=T. Thus the private surplus pays the entire aggregate low-degree deficit of the exact doubles; no negative remainder from the completion-of-square estimate in V77C is needed here.
+
+For high-support vertices the V77 lower degree bound is unchanged. Let P_H be the sum of their supported private deficits, C=ceil(r*(h-1)/(r-h+1)), F=E-D. Then P_H<=D*F and the total nonprivate degree is >=D*r-T-P_H-C*F. Adding private surplus S>=T, the private baseline degree sum and global quota gives
+    C0+Q-P+(r-D-C)*F<=0,
+    C0=r*D+D+2*r-1-r*h*(h-1)-2*h.
+Moreover 4*b_i*(a_i-b_i)<=a_i^2<=D*a_i for each i (complete the square, then use 0<=a_i<=D). Summing yields 4*(P-Q)<=D*(2D+F), because sum a_i=2D+F. Combining:
+    4*C0-2*D^2+(4*r-5*D-4*C)*F<=0.                 (83.8)
+
+**Uniform extra exclusion:** no weighted normalized core exists with
+    r>=998, h<=22, .728*r<=D<=E<=.8*r.
+Indeed C<=22 for h<=22 and r>=998. Since D<=r and 1000D>=728r,
+    1000000*(2rD-D^2)-926016*r^2
+       =(1000D-728r)*(1272r-1000D)>=0.
+Using h(h-1)<=462, r>=998 and D>=0 gives 4C0-2D^2>0 (the quadratic coefficient 1.852032*r^2 already exceeds 1848*r at r>=998). If 100D<=78r, the coefficient of F in (83.8) is >=.1r-88>0, contradiction.
+
+Otherwise D>.78r and F<=.8r-D<.02r. The stronger quadratic lower bound
+    10000*(2rD-D^2)>=9516*r^2
+follows from the analogous factorization at .78r. Thus 4C0-2D^2 is at least 1.9032*r^2-1848*r+4D+8r-4-8h, which is >1.76r for r>=998 and h<=22. The coefficient of F is >=-88 (since 5D<=4r and C<=22), so its contribution is >=-88F>=-1.76r. Again contradiction. No floating-point approximation is used (all decimal thresholds are exact rational numbers).
+
+At r=998 this removes the rank-22 budget interval 727<=D<=798 when E<=798, including every exact-double core in that interval. Higher E>D in this interval is covered only if E<=798. This is a new range beyond V79's .66-.70 interval, not a proof of all rank-22 cases. The graph-to-budget summation is written and the three scalar declarations in DegreeBand.lean require their own CI check.
+
+## 7. Confirmed kernel audit and final roadmap
+
+Corrected CI [49910462445](https://github.com/Fonterwastaken/erdos-617-cutoff/actions/runs/49910462445) at ba058299604ce19fe6a4e7a9822c4d536eb48ec1 passed all 189 declarations including V82.linearLowBudget and the actual V83.weightedDeletion / occupancyCount. It also reproduced the exact owner-sensitive prefix checks. The final prior failure was solely a strict unused-variable warning after all proof bodies had checked without sorryAx; the warning was corrected. The V83C extension was committed separately; its successful verification must be checked before counting 192 declarations. The universal mathematical contradiction and integrated original-statement Lean theorem remain absent. The gated roadmap in ROADMAP.md describes the remaining work, not a guaranteed number of iterations.

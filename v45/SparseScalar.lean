@@ -59,4 +59,34 @@ theorem count999 : (105:Nat)*998-1=104789 ∧ 103*998+207=103001 := by decide +k
 #print axioms multiCertificate
 #print axioms goodColours
 #print axioms count999
+def dense : Bool :=
+  let E : Rat := 1/998
+  let a : Rat := 34/1000
+  let H : Rat := 36/100
+  let X : Rat := 112/1000
+  let O : Rat := 4/100
+  let U : Rat := 39/100
+  let PL : Rat := 6/100
+  let PH : Rat := 222/1000
+  let B : Rat := 1002/1000
+  let S : Rat := 31/10000
+  let xll : Rat := 35/1000
+  let A := 1-a-E-PL
+  let Z := 1-a
+  let c0 := (X+O/2)/(1-X-O/2)
+  let MH := (X+U/2)*U
+  let CH := (U/A+X/Z)*(MH+E*(1+U+E))
+  let CL := (O/A+xll/Z)*(c0+a)*B+(1+O+E)*B*(E/A+(E+S)/Z)
+  let TL := (1-E-PL)/2-O
+  decide (sq PL≥sq a+E+sq E ∧ PL*PH≥a*H+E+sq E ∧ a≤xll ∧
+    sq (xll-E)≥sq (a-E)+sq E ∧ sq S≥sq E+a*E/4 ∧
+    0<A ∧ A≤Z ∧ H≤U ∧ a≤X+U/2 ∧ 0<TL ∧ CH+CL<reserve TL (U+X)) &&
+  (List.range 128).all (fun i =>
+    let lo := U*(i:Rat)/128
+    let hi := U*((i+1:Nat):Rat)/128
+    let th := (1-E-PH)/2-hi+(hi*(1-X)-sq hi/2)/2
+    decide (0<th ∧ (O+X)*(U-lo)<reserve th (O+X)))
+set_option maxHeartbeats 0 in
+theorem denseCertificate : dense = true := by decide +kernel
+#print axioms denseCertificate
 end V45

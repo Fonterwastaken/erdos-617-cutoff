@@ -27,3 +27,25 @@ for r in [999,1000,1001,10000,1000000]:
  assert b0>=105 and (b0-2)*(r-1)-1>(b0-2)*(r-2)
 assert int(a*998)+1==105 and 105*998-1==104789 and 103*998+207==103001
 print("PASS: sparse routing, cyclic obstruction, all-colour arithmetic")
+
+# V45B: dense light graph; no neighbouring-deficit cap.
+a,H,X,O,U,PL,PH,B,S0,xll=map(F,[".034",".36",".112",".04",".39",".06",".222","1.002",".0031",".035"])
+assert PL**2>=a*a+E+E*E and PL*PH>=a*H+E+E*E
+assert xll>=a and (xll-E)**2>=(a-E)**2+E*E
+assert S0*S0>=E*E+a*E/4
+A=1-a-E-PL;Z=1-a;c0=(X+O/2)/(1-X-O/2)
+assert 0<A<=Z and H<=U and X+U/2>=a
+MH=(X+U/2)*U
+CH=(U/A+X/Z)*(MH+E*(1+U+E))
+CL=(O/A+xll/Z)*(c0+a)*B+(1+O+E)*B*(E/A+(E+S0)/Z)
+TL=(1-E-PL)/2-O
+assert N(TL,U+X)>CH+CL
+margins=[]
+for i in range(128):
+ lo=U*i/128;hi=U*(i+1)/128
+ th=(1-E-PH)/2-hi+(hi*(1-X)-hi*hi/2)/2
+ margin=N(th,O+X)-(O+X)*(U-lo)
+ assert th>0 and margin>0
+ margins.append(margin)
+print("DENSE light",N(TL,U+X)-CH-CL,float(N(TL,U+X)-CH-CL))
+print("DENSE heavy 128 intervals",min(margins),float(min(margins)))

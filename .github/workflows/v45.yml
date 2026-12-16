@@ -21,4 +21,4 @@ jobs:
           set -o pipefail
           lean +leanprover/lean4:v4.32.0 -DwarningAsError=true v45/SparseScalar.lean | tee sparse.log
           if grep -q sorryAx sparse.log; then exit 1; fi
-          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' sparse.log)" -eq 5
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' sparse.log)" -eq 6

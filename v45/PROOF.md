@@ -73,3 +73,36 @@ It still does not force the universal-line family to cover r²+1 vertices or for
 ## 5. Remaining global obstruction
 
 A global proof would need to show that some colour frame has the sparse weighted-neighbourhood properties above, or handle frames with heavy-heavy edges, multiple heavy neighbours, or a heavy incident budget above .39 by another argument. No such exhaustiveness theorem has been established. The V44 selector and V42 local theorem are not sufficient for that step. No submission of a new uniform cutoff to Tao is justified.
+
+## 6. V45B: remove the sparse-neighbourhood budget entirely
+
+The theorem of section 1 holds even WITHOUT the restriction that the sum of neighbouring light deficits is at most .075. Keep the same a=.034, H=.36, X=.112, O=.04, U=.39, B=1.002; require no heavy-heavy edge and at most one heavy neighbour of each light label. All light-light edges and their multiplicities are unrestricted. In particular with one heavy label, the support graph may be arbitrarily dense, provided its incident double mass is <=.39.
+
+Proof: retain the assignment, quota, and reserve identity of section 1. Change the routing thresholds to P_L=.06 and P_H=.222; the two required product inequalities hold. Put A=1-a-E-P_L, Z=1-a. For light-light sender/receiver edges a sharper bound on assigned miss is X_LL=.035 by the shifted inequality. The global assigned miss X=.112 still bounds all double/double incidence.
+
+**Heavy receiver.** If the heavy receiver owns mass o, every pair routed to it has a double endpoint assigned to a light label whose alternate support is the receiver. The total mass of such endpoints is at most U-o, by the incident double budget. Each has missing incidence mass <=O+X. Therefore
+  c_j <= (O+X)(U-o),
+  beta <= O+X,
+  tau >= T(o)=(1-E-P_H)/2-o+(o(1-X)-o²/2)/2.
+Here T is decreasing on [0,U]. The exact certificate verifies
+  N(T(o),O+X) > (O+X)(U-o)
+on all of [0,U]. Divide it into 128 equal intervals; evaluate T at the right endpoint, and the incoming bound at the left endpoint. This proves s_j>=c_j independently of how many light senders there are.
+
+**Light receiver, heavy sender.** The previous bound on B_ij=m_i+d_j(d_i-o_i) can be tightened: because X+U/2>=a and H<=U,
+  B_ij <= (X+U/2-d_j)o_i+d_j*d_i
+       <= (X+U/2)U+d_j(H-U) <= M_H.
+Thus at most one heavy sender contributes no more than
+  C_H=(U/A+X/Z)*(M_H+E(1+U+E)).
+
+**Light receiver, all light senders.** The two-type weights from section 1 now use theta_i=o_i/A+X_ij/Z with X_ij the bound on assigned misses of doubles in i having alternate j. We have X_ij<=X_LL and theta_i<=O/A+X_LL/Z. With c0=(X+O/2)/(1-X-O/2), the quota and assignment give m_i<=c0*d_i, so B_ij<= (c0+a)*d_i. Sum over active light senders, whose deficits sum to <=B:
+  sum theta_i B_ij <= (O/A+X_LL/Z)*(c0+a)*B.
+To control the rounding terms, the shifted estimate gives X_ij<=2e+sqrt(d_j(d_i-e)) (take X_ij as the minimum of this bound and X_LL). If there are n active senders, v=en<=B, Cauchy-Schwarz gives
+  e sum X_ij <= 2e*v+sqrt(a*e*v*(B-v))
+             <= B*(e+sqrt(e²+a*e/4)) <= B*(E+S0),
+where S0=.0031 is a certified square-root majorant. The middle inequality is Cauchy-Schwarz after writing 2v/B-1 in [-1,1]. Consequently
+  e sum theta_i <= B*(E/A+(E+S0)/Z).
+The sum of all light contributions is at most
+  C_L=(O/A+X_LL/Z)*(c0+a)*B+(1+O+E)*B*(E/A+(E+S0)/Z).
+For the light receiver beta<=U+X and tau>=(1-E-P_L)/2-O. The exact certificate verifies N(tau_L,U+X)>C_H+C_L. Again every receiver is paid, contradiction.
+
+This is a stronger uniform structural theorem, not just a numerical optimization: it replaces the previous local neighbourhood constraint by a global incidence budget, and it allows arbitrary rank and arbitrary light-light support density. It still assumes independent heavy labels, at most one heavy neighbour per light label, the stated deficit caps, and a heavy incident budget .39. No argument is known here to force these conditions in every original counterexample. Full graph formalization remains outstanding.

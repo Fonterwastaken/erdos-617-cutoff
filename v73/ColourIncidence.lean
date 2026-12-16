@@ -145,6 +145,85 @@ theorem diagnosticImpossible (M P : Int)
     (hM : 4000≤M) (hP : P≤9900)
     (htangent : 8*M-20*997≤P) : False := by omega
 
+
+/-- Actual set of foreign colours omitted from the star into C. -/
+noncomputable def missingColours [Fintype K] (paint : V→V→K)
+    (C : Finset V) (own : K) (x : V) : Finset K := by
+  classical
+  exact Finset.univ.filter (fun k=>k≠own ∧ ∀ z∈C, paint x z≠k)
+
+/-- A deficit-one clique gives a direct ordered-pair incidence inequality
+    with no unproved force-colour hypothesis. -/
+theorem actualMoment [Fintype K] (paint : V→V→K) (r : Nat)
+    (C W : Finset V) (own : K)
+    (sym : ∀ a b, paint a b=paint b a)
+    (hcap : ∀ S : Finset V, S.card=r+1 → ∀ k : K,
+      ∃ a∈S, ∃ b∈S, a≠b ∧ paint a b=k)
+    (hC : C.card+1=r) (hmono : ∀ a∈C, ∀ b∈C, a≠b → paint a b=own)
+    (hd : Disjoint C W) :
+    (∑ k∈(Finset.univ.erase own), (colourPairs W (missingColours paint C own) k).card) ≤
+      ((W×ˢW).filter (fun z=>z.1≠z.2 ∧ paint z.1 z.2≠own)).card := by
+  classical
+  apply momentBudget paint W (Finset.univ.erase own) (missingColours paint C own) own
+  · intro k hk
+    exact (Finset.mem_erase.mp hk).1
+  · intro k hk x hx y hy hxy hxk hyk
+    have hxC : x∉C := fun hxC=>(Finset.disjoint_left.mp hd) hxC hx
+    have hyC : y∉C := fun hyC=>(Finset.disjoint_left.mp hd) hyC hy
+    have hxm := (Finset.mem_filter.mp hxk).2.2
+    have hym := (Finset.mem_filter.mp hyk).2.2
+    exact absentPairForced paint r C own k x y sym hcap hC hmono
+      (Finset.mem_erase.mp hk).1 hxC hyC hxy hxm hym
+
+/-- Each vertex's absent foreign-colour count is at least its G-contact
+    count, plus the private clique deficit minus one. -/
+theorem missingCard [Fintype K] (paint : V→V→K) (C : Finset V)
+    (own : K) (x : V) :
+    Fintype.card K + (C.filter (fun z=>paint x z=own)).card ≤
+      (missingColours paint C own x).card+C.card+1 := by
+  classical
+  let A := C.filter (fun z=>paint x z≠own)
+  let B := A.image (paint x)
+  let Q := missingColours paint C own x
+  let J := (Finset.univ : Finset K).erase own
+  have he : J\B=Q := by
+    ext k
+    simp only [J,B,A,Q,missingColours,Finset.mem_sdiff,Finset.mem_erase,Finset.mem_univ,
+      and_true,Finset.mem_filter,Finset.mem_image,true_and]
+    constructor
+    · rintro ⟨hne,hn⟩
+      refine ⟨hne,?_⟩
+      intro z hz h
+      exact hn ⟨z,⟨hz,fun e=>hne (h.symm.trans e)⟩,h⟩
+    · rintro ⟨hne,hn⟩
+      exact ⟨hne,fun h=>by obtain ⟨z,hz,he⟩ := h; exact hn z hz.1 he⟩
+  have hBJ : B⊆J := by
+    intro k hk
+    obtain ⟨z,hz,rfl⟩ := Finset.mem_image.mp hk
+    exact Finset.mem_erase.mpr ⟨(Finset.mem_filter.mp hz).2,Finset.mem_univ _⟩
+  have hQ : Q.card+B.card=J.card := by
+    rw [←he,Finset.card_sdiff_of_subset hBJ]
+    have h := Finset.card_le_card hBJ
+    omega
+  have hJ : J.card+1=Fintype.card K := by
+    dsimp [J]
+    rw [Finset.card_erase_of_mem (Finset.mem_univ own),Finset.card_univ]
+    have h : 0<Fintype.card K := Fintype.card_pos_iff.mpr ⟨own⟩
+    omega
+  have hB : B.card≤A.card := Finset.card_image_le
+  have hA : A.card+(C.filter (fun z=>paint x z=own)).card=C.card := by
+    have he : A=C\(C.filter (fun z=>paint x z=own)) := by
+      ext z
+      simp only [A,Finset.mem_filter,Finset.mem_sdiff]
+      tauto
+    rw [he,Finset.card_sdiff_of_subset (Finset.filter_subset _ _)]
+    have h := Finset.card_le_card (Finset.filter_subset (fun z=>paint x z=own) C)
+    omega
+  change Fintype.card K + (C.filter (fun z=>paint x z=own)).card ≤ Q.card+C.card+1
+  omega
+
+#print axioms actualMoment
+#print axioms missingCard
 #print axioms absentPairForced
 #print axioms colourPairs_card
 #print axioms disjointBudget

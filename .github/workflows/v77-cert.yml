@@ -1,0 +1,42 @@
+name: V77 rank20 exact certificate
+on:
+  push:
+    branches: [v77-minimum-degree-pivots]
+    paths: ['v77/Rank20Certificate.lean', '.github/workflows/v77-cert.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: 81a5d257c8e410db227a6665ed08f64fea08e997
+          path: mathlib
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Kernel check of all arithmetic rows
+        working-directory: mathlib
+        run: |
+          set -o pipefail
+          lake exe cache get Mathlib.Tactic.IntervalCases Mathlib.Tactic.Linarith Mathlib.Tactic.Ring
+          cp ../v77/Rank20Certificate.lean .
+          lake env lean -DwarningAsError=true -o Rank20Certificate.olean Rank20Certificate.lean | tee rank20.log
+          if grep -q sorryAx rank20.log; then exit 1; fi
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' rank20.log)" -eq 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rank20-kernel
+          path: mathlib/rank20.log
+          if-no-files-found: warn

@@ -181,7 +181,7 @@ theorem selectedFamilies :
 theorem linearLowBudget (e t X U : Rat)
     (he : e≤1/997) (ht : t≤499/10000)
     (hX : 0≤X) (hU0 : 0≤U)
-    (hXsq : X*X≤(499/10000:Rat)^2+4*t)
+    (hXsq : X*X≤(499/10000:Rat)*(499/10000:Rat)+4*t)
     (hU : (1-8991/20000-(499/10000:Rat)/2)*U≤499/10000-t) :
     3*U+2*X+2*(499/10000:Rat)+e<1 := by
   let c : Rat := 499/10000

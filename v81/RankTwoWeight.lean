@@ -249,6 +249,83 @@ theorem concentratedPairImpossible (r h B t s q : Int)
 theorem rank22Diagnostic : (2973+19: Int)*(998-19)+
     998*(20*998-(997-977)) > 22*998*(998-1)+998*22*(22-1)+2*22 := by decide
 
+
+/-- Nonnegative vertex surplus can be spent in disjoint support blocks
+    simultaneously, but it cannot be spent twice. -/
+theorem disjointWeightBudget {A B : Type} [DecidableEq A] [DecidableEq B]
+    (I : Finset A) (X : Finset B) (Y : A→Finset B) (w : B→Nat) (c : A→Nat)
+    (hsub : ∀ i∈I,Y i⊆X)
+    (hdis : ∀ i∈I,∀ j∈I,i≠j→Disjoint (Y i) (Y j))
+    (hcost : ∀ i∈I,c i≤∑ x∈Y i,w x) :
+    ∑ i∈I,c i≤∑ x∈X,w x := by
+  classical
+  have he : (∑ x∈I.biUnion Y,w x)=∑ i∈I,∑ x∈Y i,w x := by
+    induction I using Finset.induction_on with
+    | empty => simp
+    | @insert i I hi ih =>
+      have hI : I⊆insert i I := Finset.subset_insert _ _
+      have hi' : i∈insert i I := Finset.mem_insert_self _ _
+      have hd : Disjoint (Y i) (I.biUnion Y) := by
+        apply Finset.disjoint_left.mpr
+        intro z hz hz'
+        obtain ⟨j,hj,hzj⟩ := Finset.mem_biUnion.mp hz'
+        have hn : i≠j := by intro e; subst j; exact hi hj
+        exact (Finset.disjoint_left.mp (hdis i hi' j (hI hj) hn)) hz hzj
+      rw [Finset.biUnion_insert,Finset.sum_union hd,Finset.sum_insert hi,
+        ih (fun j hj=>hsub j (hI hj))
+          (fun j hj k hk hn=>hdis j (hI hj) k (hI hk) hn)
+          (fun j hj=>hcost j (hI hj))]
+  have hs : I.biUnion Y⊆X := by
+    intro x hx
+    obtain ⟨i,hi,hx⟩ := Finset.mem_biUnion.mp hx
+    exact hsub i hi hx
+  have h1 := V56.sumNatMono I c (fun i=>∑ x∈Y i,w x) hcost
+  rw [←he] at h1
+  have hu : I.biUnion Y ∪ (X\(I.biUnion Y))=X := by
+    ext x
+    simp only [Finset.mem_union,Finset.mem_sdiff]
+    constructor
+    · rintro (h|h)
+      · exact hs h
+      · exact h.1
+    · intro hx
+      by_cases h : x∈I.biUnion Y
+      · exact Or.inl h
+      · exact Or.inr ⟨hx,h⟩
+  have hd : Disjoint (I.biUnion Y) (X\(I.biUnion Y)) := by
+    apply Finset.disjoint_left.mpr
+    intro x hx hx'
+    exact (Finset.mem_sdiff.mp hx').2 hx
+  have hh := Finset.sum_union (f:=w) hd
+  rw [hu] at hh
+  omega
+
+/-- If all available private rows can accept a vertex at cheap cost,
+    a one-unit positive excess over their capacities is impossible. -/
+theorem cheapCapacity (D B O : Nat) (hD : D=B+1)
+    (hassign : D≤O) (hcap : O≤B) : False := by omega
+
+/-- Scalar sufficient test for the arbitrary-support cheap assignment.
+    A is the common scaled miss lower bound and K*N is the upper
+    bound on the forbidden transversal mass. -/
+theorem cheapTransversal (R A K N : Int)
+    (_hA : 0<A) (hineq : K*N<A*A)
+    (hnecessary : A*A≤K*N) : False := by omega
+
+/-- The uniform low-budget test is monotone as r increases. -/
+theorem lowBudgetMonotone (R c k n : Int)
+    (hR : 997≤R) (_hc : 0≤c) (_hn : 0≤n)
+    (hbase : (997+k)*n<(997-c)*(997-c))
+    (hslope : n≤2*(997-c)) :
+    (R+k)*n<(R-c)*(R-c) := by
+  have hh := mul_nonneg (show 0≤R-997 by omega)
+    (show 0≤R+997-2*c-n by omega)
+  nlinarith
+
+#print axioms disjointWeightBudget
+#print axioms cheapCapacity
+#print axioms cheapTransversal
+#print axioms lowBudgetMonotone
 #print axioms missingPairWeight
 #print axioms sumMul
 #print axioms symmetricSum

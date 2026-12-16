@@ -29,15 +29,18 @@ jobs:
         working-directory: mathlib
         run: |
           set -o pipefail
+          python3 ../v77/degree_diagnostic.py | tee ../v77-degree.log
           lake exe cache get Mathlib.Combinatorics.Hall.Finite Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Data.Finset.Prod Mathlib.Data.Fintype.Option Mathlib.Tactic.Ring Mathlib.Tactic.Linarith
           { printf 'import Mathlib.Tactic.Ring\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Data.Finset.Prod\nimport Mathlib.Data.Fintype.Option\n'; cat ../v56/HallSelector.lean; tail -n +4 ../v57/BlockAugment.lean; tail -n +3 ../v59/Component.lean; tail -n +3 ../v64/RoutingObstruction.lean; tail -n +3 ../v65/GraphExchange.lean; tail -n +2 ../v66/TightDeletion.lean; tail -n +2 ../v67/CutExchange.lean; tail -n +2 ../v68/RankTwo.lean; tail -n +2 ../v69/TransversalCuts.lean; tail -n +2 ../v71/CoreReduction.lean; tail -n +2 ../v72/HallDeletion.lean; tail -n +2 ../v73/ColourIncidence.lean; tail -n +2 ../v74/JointColourCapacity.lean; tail -n +2 ../v75/MinimalRow.lean; tail -n +2 ../v76/ReplacementChains.lean; tail -n +2 ../v77/MinimumDegree.lean; } > GraphCombined.lean
           lean -DwarningAsError=true --version
           lake env lean -DwarningAsError=true -o GraphCombined.olean GraphCombined.lean | tee graph.log
           if grep -q sorryAx graph.log; then exit 1; fi
-          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' graph.log)" -eq 136
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' graph.log)" -eq 140
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: v77-kernel
-          path: mathlib/graph.log
+          path: |
+            mathlib/graph.log
+            v77-degree.log
           if-no-files-found: warn

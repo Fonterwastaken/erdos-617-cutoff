@@ -1,0 +1,24 @@
+name: V47B critical colour arithmetic and sparse 998
+on:
+  push:
+    branches: [v47-global-audit]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 v47/global_verify.py
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Kernel check arithmetic
+        run: |
+          set -o pipefail
+          lean +leanprover/lean4:v4.32.0 -DwarningAsError=true v47/GlobalScalar.lean | tee global.log
+          if grep -q sorryAx global.log; then exit 1; fi
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' global.log)" -eq 6

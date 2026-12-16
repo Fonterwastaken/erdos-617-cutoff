@@ -24,6 +24,7 @@ theorem cap_of_no_omission {V C : Type} [Space V]
     {c : V → V → C} (sym : ∀ x y, c x y = c y x) {r : Nat}
     (no : ¬Omission c r) (j : C) : cap (layer c sym j) (allV V) (r:Int) := by
   intro S _ sep
+  have t : size (fun _ : V => False) = 0 := by simp [size,I,const]
   obtain ⟨W,⟨subW,szW⟩,big⟩ := maximize
      (fun W => (∀ x, W x → S x) ∧ size W ≤ (r:Int)+1) size ((r:Int)+1)
      (fun _ h => h.2) ⟨fun _ => False,by simp,by omega⟩

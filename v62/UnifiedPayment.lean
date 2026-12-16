@@ -66,19 +66,30 @@ theorem boxPayment (t bl bh u v x y : Rat)
   have h1x : (1-a)*0+a*u=x := by rw [hax]; ring
   rw [h1x,payZero t ht] at h1
   have hLw := mul_le_mul_of_nonneg_left hL ha0
-  have hxpay : bl*x≤pay t x := by nlinarith
+  have hxpay : bl*x≤pay t x := by
+    calc
+      bl*x = a*(bl*u) := by rw [← hax]; ring
+      _ ≤ a*pay t u := hLw
+      _ ≤ pay t x := by simpa using h1
   have h2 := payConcave t v (u+v) a ha0 ha1
   have h2x : (1-a)*v+a*(u+v)=x+v := by nlinarith
   rw [h2x] at h2
   have hHw := mul_le_mul_of_nonneg_left hH (sub_nonneg.mpr ha1)
   have hBw := mul_le_mul_of_nonneg_left hBoth ha0
-  have hxvpay : bl*x+bh*v≤pay t (x+v) := by nlinarith
+  have hxvpay : bl*x+bh*v≤pay t (x+v) := by
+    calc
+      bl*x+bh*v = (1-a)*(bh*v)+a*(bl*u+bh*v) := by rw [← hax]; ring
+      _ ≤ (1-a)*pay t v+a*pay t (u+v) := add_le_add hHw hBw
+      _ ≤ pay t (x+v) := h2
   have h3 := payConcave t x (x+v) b hb0 hb1
   have h3x : (1-b)*x+b*(x+v)=x+y := by nlinarith
   rw [h3x] at h3
   have h3L := mul_le_mul_of_nonneg_left hxpay (sub_nonneg.mpr hb1)
   have h3H := mul_le_mul_of_nonneg_left hxvpay hb0
-  nlinarith
+  calc
+    bl*x+bh*y = (1-b)*(bl*x)+b*(bl*x+bh*v) := by rw [← hby]; ring
+    _ ≤ (1-b)*pay t x+b*pay t (x+v) := add_le_add h3L h3H
+    _ ≤ pay t (x+y) := h3
 
 theorem lightPaid (R b o w S a q l c beta incoming : Rat)
     (hR : 997≤R) (hba : b≤a*R) (hw : 0≤w) (hwl : w≤l*b)

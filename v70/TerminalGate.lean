@@ -155,6 +155,7 @@ theorem cutoff998_of_exclusion (terminal : ∀ r, 998≤r → FrameExclusion r) 
   intro r hr
   exact property_of_exclusion r (by omega) (terminal r hr)
 
+set_option pp.fullNames true
 #print axioms cap_of_no_omission
 #print axioms reduction
 #print axioms uniform_of_exclusion

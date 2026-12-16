@@ -77,7 +77,7 @@ theorem unitBudget
     (h l D E F t Iu In C Q sat A H1 H2 : Int)
     (hl : l=C+Q) (hA : l=2*h-D+1+A)
     (hE : E=D+F) (hI : Iu+In=2*t+F)
-    (ht : t≤F) (hQ1 : Q≤2*F) (hQ2 : Q≤Iu)
+    (_ht : t≤F) (hQ1 : Q≤2*F) (hQ2 : Q≤Iu)
     (hcap1 : C≤D-1-h+sat+H1)
     (hcap2 : C+sat≤D-1-l+H2+In)
     (hheavy : 14*(H1+H2)≤29*A) :

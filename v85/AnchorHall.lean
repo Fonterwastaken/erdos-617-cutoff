@@ -75,7 +75,7 @@ theorem anchorAlternative (adj : V→V→Prop)
         intro hxp
         obtain ⟨j,hj,hjx⟩ := Finset.mem_map.mp hxp
         have hj' : j∈V56.supports adj p x∩J := Finset.mem_inter.mpr
-          ⟨(V56.mem_supports adj p x j).mpr (Or.inl hjx),hj⟩
+          ⟨(V56.mem_supports adj p x j).mpr (Or.inl hjx.symm),hj⟩
         rw [hn'] at hj'
         simp at hj'
       have hcross : ∀ u∈P,∀ v∈({x}:Finset V),¬adj u v := by

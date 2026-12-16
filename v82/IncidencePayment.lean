@@ -204,10 +204,11 @@ theorem linearLowBudget (e t X U : Rat)
   have hp : 3*L*U≤2*L*(L-X) := by nlinarith
   have hsum : 3*U+2*X≤2*L := by
     by_contra hn
-    have hz := mul_pos hLpos (show 0<3*U+2*X-2*L by linarith)
+    have hn' : 2*L<3*U+2*X := lt_of_not_ge hn
+    have hz := mul_pos hLpos (sub_pos.mpr hn')
     nlinarith
   change 3*U+2*X+2*c+e<1
-  linarith
+  nlinarith
 
 #print axioms linearLowBudget
 #print axioms reserveZero

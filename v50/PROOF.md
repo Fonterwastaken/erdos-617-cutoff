@@ -47,3 +47,7 @@ Retain V49B's minimum budget d0=floor(.315(r-1))+1 for good critical residues, a
 For r=998, b=228 and d0=315, hence 909(g-1)>=225321 and g>=249. The total number of full components over all good colours is at least b(r-1)-1-2(r-g)+c_i>=225818, with c_i>=1. These count deductions are conditional on the inherited critical-pruning and routing graph lemmas, not an unconditional cutoff. They improve the V49B 138 and 107950 bounds.
 
 The all-colour result still does not force any individual foreign colour to have at least 706 components, the convenient anchor-pair threshold from V48. No exhaustive terminal selector at 998 follows.
+
+## V51 partial: independent kernel replay of every leaf
+
+seed_kernel.py generates 595 exact Lean predicates, one per accepted interval leaf of both covers. Each predicate independently checks the upward square-root witnesses, six-step ownership bounds, positivity, receiver rebate and final reserve comparison. The adaptive cover itself is checked by Python exact fractions; its coverage and the graph reduction are not formalized by these predicates. The workflow compiles the scalar module and invokes fresh leanchecker on that module. This is a separate scalar check, not a Comparator result for the Erdős 617 statement.

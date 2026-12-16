@@ -65,6 +65,37 @@ jobs:
             scalar.log
             probe/rows.log
           if-no-files-found: warn
+  seed-kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 v50/seed_kernel.py v50/SeedScalar.lean
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Compile exact leaf predicates and fresh kernel replay
+        working-directory: v50
+        run: |
+          set -o pipefail
+          echo leanprover/lean4:v4.32.0 > lean-toolchain
+          lean -DwarningAsError=true -o SeedScalar.olean SeedScalar.lean | tee seed-kernel.log
+          if grep -q sorryAx seed-kernel.log; then exit 1; fi
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' seed-kernel.log)" -eq 595
+          LEAN_PATH="$PWD" leanchecker --verbose --fresh SeedScalar | tee seed-replay.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v50-seed-kernel
+          path: |
+            v50/SeedScalar.lean
+            v50/seed-kernel.log
+            v50/seed-replay.log
+          if-no-files-found: warn
   baseline:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

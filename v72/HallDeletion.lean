@@ -374,6 +374,131 @@ theorem firstDeletionNoLost (adj : V → V → Prop) [DecidableRel adj]
       (by rw [hrow i hiF]; omega) (by rw [hrow j hjF]; omega)
       (hcontact i hiF) (hcontact j hjF)
 
+
+/-- Count a disjoint union of equal-size rows exactly. -/
+theorem equalRowsCard (C : L→Finset V) (F : Finset L) (r : Nat)
+    (hrow : ∀ i∈F, (C i).card=r)
+    (hpair : ∀ i∈F, ∀ j∈F, i≠j → Disjoint (C i) (C j)) :
+    (F.biUnion C).card=F.card*r := by
+  classical
+  induction F using Finset.induction_on with
+  | empty => simp
+  | @insert i F hi ih =>
+    have hF : F⊆insert i F := Finset.subset_insert _ _
+    have hi' : i∈insert i F := Finset.mem_insert_self _ _
+    have hdis : Disjoint (C i) (F.biUnion C) := by
+      apply Finset.disjoint_left.mpr
+      intro x hx hx'
+      obtain ⟨j,hj,hxj⟩ := Finset.mem_biUnion.mp hx'
+      have hn : i≠j := by intro e; subst j; exact hi hj
+      exact (Finset.disjoint_left.mp (hpair i hi' j (hF hj) hn)) hx hxj
+    rw [Finset.biUnion_insert,Finset.card_union_of_disjoint hdis,hrow i hi',
+      ih (fun j hj=>hrow j (hF hj)) (fun j hj k hk hn=>hpair j (hF hj) k (hF hk) hn),
+      Finset.card_insert_of_notMem hi,Nat.add_mul,Nat.one_mul,Nat.add_comm]
+
+/-- The first deletion produces the actual residual vertex set, with exact
+    cardinality, all surviving pivots, bounded independence and double cap.
+    The original graph relation is unchanged. -/
+theorem deleteFullRows (adj : V → V → Prop) [DecidableRel adj]
+    (sym : ∀ ⦃x y : V⦄, adj x y → adj y x) (p : L ↪ V)
+    (hp : V56.Independent adj (Finset.univ.map p))
+    (hmax : ∀ S : Finset V, V56.Independent adj S → S.card≤Fintype.card L)
+    (F : Finset L) (hF : 3≤F.card)
+    (hsize : Fintype.card V=Fintype.card L*Fintype.card L+1)
+    (hrow : ∀ i∈F, (V65.privateVertices adj p i).card=Fintype.card L)
+    (hcontact : ∀ i∈F, ∀ x, x∉V65.privateVertices adj p i →
+       ((V65.privateVertices adj p i).filter (fun y=>adj x y)).card≤1)
+    (htwo : ∀ v : V, (V56.supports adj p v).card≤2)
+    (hD : (V66.doubles adj p (Finset.univ : Finset V) ∅).card≤Fintype.card L) :
+    ∃ X : Finset V, X=Finset.univ\(F.biUnion (V65.privateVertices adj p)) ∧
+      (V66.active F).map p⊆X ∧ X.card=(V66.active F).card*Fintype.card L+1 ∧
+      (∀ S : Finset V, S⊆X → V56.Independent adj S → S.card≤(V66.active F).card) ∧
+      (∀ v∈X, 1≤(V56.supports adj p v\F).card ∧ (V56.supports adj p v\F).card≤2) ∧
+      (V66.doubles adj p X F).card≤Fintype.card L := by
+  classical
+  let C := V65.privateVertices adj p
+  let X := (Finset.univ : Finset V)\(F.biUnion C)
+  let A := V66.active F
+  have hpair : ∀ i∈F, ∀ j∈F, i≠j → Disjoint (C i) (C j) := by
+    intro i _ j _ hn
+    apply Finset.disjoint_left.mpr
+    intro x hx hy
+    have he := ((V65.mem_private adj p i x).mp hx).symm.trans ((V65.mem_private adj p j x).mp hy)
+    exact hn (by simpa using he)
+  have hc := equalRowsCard C F (Fintype.card L) hrow hpair
+  have hFle : F.card≤Fintype.card L := by
+    simpa using Finset.card_le_card (Finset.subset_univ F)
+  have hAc : A.card=Fintype.card L-F.card := by
+    change (Finset.univ\F).card=_
+    rw [Finset.card_sdiff_of_subset (Finset.subset_univ F),Finset.card_univ]
+  have hXc : X.card=A.card*Fintype.card L+1 := by
+    have he : X.card=Fintype.card V-(F.biUnion C).card := by
+      change ((Finset.univ : Finset V)\(F.biUnion C)).card=_
+      rw [Finset.card_sdiff_of_subset (Finset.subset_univ _),Finset.card_univ]
+    have hm : A.card*Fintype.card L+F.card*Fintype.card L=Fintype.card L*Fintype.card L := by
+      rw [←Nat.add_mul,hAc,Nat.sub_add_cancel hFle]
+    omega
+  have hP : A.map p⊆X := by
+    intro x hx
+    obtain ⟨i,hi,he⟩ := Finset.mem_map.mp hx
+    subst x
+    apply Finset.mem_sdiff.mpr
+    refine ⟨Finset.mem_univ _,?_⟩
+    intro h
+    obtain ⟨j,hj,hpj⟩ := Finset.mem_biUnion.mp h
+    have his : i∈V56.supports adj p (p i) := (V56.mem_supports adj p (p i) i).mpr (Or.inl rfl)
+    rw [(V65.mem_private adj p j (p i)).mp hpj] at his
+    have e := Finset.mem_singleton.mp his
+    subst j
+    exact (Finset.mem_sdiff.mp hi).2 hj
+  have hrank : ∀ S : Finset V, S⊆X → V56.Independent adj S → S.card≤A.card := by
+    intro S hSX hs
+    apply firstDeletionNoLost adj sym p hp hmax F S hF hs hrow hcontact
+    · intro i hi
+      apply Finset.disjoint_left.mpr
+      intro x hx hxi
+      exact (Finset.mem_sdiff.mp (hSX hx)).2 (Finset.mem_biUnion.mpr ⟨i,hi,hxi⟩)
+    · intro v _
+      exact htwo v
+  refine ⟨X,rfl,hP,hXc,hrank,?_,?_⟩
+  · intro v hv
+    refine ⟨?_,(Finset.card_le_card (Finset.sdiff_subset : V56.supports adj p v\F⊆V56.supports adj p v)).trans (htwo v)⟩
+    by_contra hn
+    have hnot : v∉A.map p := by
+      intro he
+      obtain ⟨i,hi,he⟩ := Finset.mem_map.mp he
+      subst v
+      have hh : i∈V56.supports adj p (p i)\F := Finset.mem_sdiff.mpr
+        ⟨(V56.mem_supports adj p (p i) i).mpr (Or.inl rfl),(Finset.mem_sdiff.mp hi).2⟩
+      exact hn (Finset.card_pos.mpr ⟨i,hh⟩)
+    have hPi : V56.Independent adj (A.map p) := by
+      apply V56.independent_mono adj hp
+      intro x hx
+      obtain ⟨i,_,he⟩ := Finset.mem_map.mp hx
+      exact Finset.mem_map.mpr ⟨i,Finset.mem_univ _,he⟩
+    have hcross : ∀ x∈A.map p, ∀ y∈({v}:Finset V), ¬adj x y := by
+      intro x hx y hy ha
+      have he := Finset.mem_singleton.mp hy
+      subst y
+      obtain ⟨i,hi,he⟩ := Finset.mem_map.mp hx
+      subst x
+      have hh : i∈V56.supports adj p v\F := Finset.mem_sdiff.mpr
+        ⟨(V56.mem_supports adj p v i).mpr (Or.inr (sym ha)),(Finset.mem_sdiff.mp hi).2⟩
+      exact hn (Finset.card_pos.mpr ⟨i,hh⟩)
+    have hh := hrank (A.map p∪{v}) (Finset.union_subset hP (Finset.singleton_subset_iff.mpr hv))
+      (V56.independent_union adj sym (A.map p) {v} hPi (V65.singletonIndependent adj v) hcross)
+    have hd : Disjoint (A.map p) ({v}:Finset V) := by
+      apply Finset.disjoint_left.mpr
+      intro x hx hxv
+      have he := Finset.mem_singleton.mp hxv
+      subst x
+      exact hnot hx
+    rw [Finset.card_union_of_disjoint hd,Finset.card_map,Finset.card_singleton] at hh
+    omega
+  · exact (Finset.card_le_card (V66.doublesMonotone adj p X F htwo)).trans hD
+
+#print axioms equalRowsCard
+#print axioms deleteFullRows
 #print axioms firstDeletionNoLost
 #print axioms fullAbsorption
 #print axioms noDoubleFull

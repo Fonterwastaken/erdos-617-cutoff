@@ -93,7 +93,8 @@ for n in range(2,11):
 # by private-neighbour charges but a third label restores an eligible pool.
 weights=[501,500,3]
 edges=[(0,2,2),(1,2,3)]
-deficit=[46,46,6]
+deficit=[46,46,3]
+assert all(w>=b for w,b in zip(weights,deficit))
 for k in range(1,4):
  for J0 in combinations(range(3),k):
   J=set(J0);assert sum(z for i,j,z in edges if i in J and j in J)<sum(deficit[i] for i in J)

@@ -308,7 +308,7 @@ theorem cheapCapacity (D B O : Nat) (hD : D=B+1)
 /-- Scalar sufficient test for the arbitrary-support cheap assignment.
     A is the common scaled miss lower bound and K*N is the upper
     bound on the forbidden transversal mass. -/
-theorem cheapTransversal (R A K N : Int)
+theorem cheapTransversal (_R A K N : Int)
     (_hA : 0<A) (hineq : K*N<A*A)
     (hnecessary : A*A≤K*N) : False := by omega
 

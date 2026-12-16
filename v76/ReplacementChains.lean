@@ -247,6 +247,75 @@ theorem profile998Excluded (D l k : Nat)
     (hD : D≤998) (hl : 527≤l) (hk : k≤4)
     (hinc : D≥2*l ∨ 998≤12*k+10) : False := by omega
 
+
+/-- Hall assigns every member of an independent maximum set to a
+    different actual support. Equal cardinality makes this assignment
+    onto. We obtain the inverse direction, labels to vertices. -/
+theorem representatives (adj : V→V→Prop)
+    (sym : ∀ ⦃x y : V⦄,adj x y→adj y x) (p : L ↪ V)
+    (hp : V56.Independent adj (Finset.univ.map p))
+    (hmax : ∀ S : Finset V,V56.Independent adj S→S.card≤Fintype.card L)
+    (T : Finset V) (ht : V56.Independent adj T)
+    (hc : T.card=Fintype.card L) :
+    ∃ f : L→V, Function.Injective f ∧
+      (∀ i,f i∈T) ∧ (∀ i,i∈V56.supports adj p (f i)) := by
+  classical
+  let e : (↥T) ↪ V := ⟨Subtype.val,Subtype.val_injective⟩
+  let q : (↥T)→Finset L := fun x=>V56.supports adj p x.val
+  have hh : ∀ A : Finset (↥T), A.card≤(A.biUnion q).card := by
+    intro A
+    have hsub : A.map e⊆T := by
+      intro x hx
+      obtain ⟨y,_,he⟩ := Finset.mem_map.mp hx
+      rw [←he]
+      exact y.property
+    have hi := V56.independent_mono adj ht hsub
+    have hsup : ∀ x∈A.map e,V56.supports adj p x⊆A.biUnion q := by
+      intro x hx j hj
+      obtain ⟨y,hy,he⟩ := Finset.mem_map.mp hx
+      subst x
+      exact Finset.mem_biUnion.mpr ⟨y,hy,hj⟩
+    have hb := V65.supportBound adj sym p hp hmax (A.map e) (A.biUnion q) hi hsup
+    rwa [Finset.card_map] at hb
+  obtain ⟨g,hg,hmem⟩ := (Finset.all_card_le_biUnion_card_iff_existsInjective' q).mp hh
+  have hcard : Fintype.card (↥T)=Fintype.card L := by
+    rw [Fintype.card_coe,hc]
+  have hsurj : Function.Surjective g := by
+    by_contra hn
+    have hh := Fintype.card_lt_of_injective_not_surjective g hg hn
+    omega
+  let equiv : (↥T) ≃ L := Equiv.ofBijective g ⟨hg,hsurj⟩
+  refine ⟨fun i=>(equiv.symm i).val,Subtype.val_injective.comp equiv.symm.injective,?_,?_⟩
+  · intro i
+    exact (equiv.symm i).property
+  · intro i
+    have h := hmem (equiv.symm i)
+    have he : g (equiv.symm i)=i := equiv.apply_symm_apply i
+    rw [he] at h
+    exact h
+
+/-- Count a union of isolated unit labels, isolated unit edges and
+    nontrivial stars. The external incident edges are distinct because
+    their other endpoint is not a unit label. -/
+theorem starIncidenceBound (D l z p d c : Nat)
+    (hl : l=z+2*p+d+c) (hd : 2*c≤d)
+    (hD : 2*z+3*p+2*d≤D) : 4*l≤3*D := by omega
+
+theorem globalRankBound (r h l k B D : Nat)
+    (hh : h=l+k) (hb : l+2*k≤B) (hd : D=B+1) (hr : D≤r)
+    (hl : 4*l≤3*D) : 8*h+4≤7*r := by omega
+
+theorem sparseNonunitExclusion (r D l k : Nat)
+    (hD : D≤r) (hl : r<2*l) (hk : 12*k+10<r)
+    (hinc : D≥2*l ∨ r≤12*k+10) : False := by omega
+
+theorem sparseMiss998 (m : Nat) (h : 998≤9*(m+1)+1) : 110≤m := by omega
+
+#print axioms representatives
+#print axioms starIncidenceBound
+#print axioms globalRankBound
+#print axioms sparseNonunitExclusion
+#print axioms sparseMiss998
 #print axioms replacementBound
 #print axioms privateAnchorBound
 #print axioms otherDoubleComplete

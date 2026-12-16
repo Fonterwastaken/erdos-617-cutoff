@@ -373,6 +373,8 @@ theorem fullBudgetRank20 (b1 b2 : Int)
       8*(619717-998*t+b1*b1+b2*b2+(b2-1)*(997-t)+18*b2)-2*t*t =
       (4*b2+1015-3*t)^2+(3919535-1886*t-3*t*t) := by dsimp [t];ring
   have hb : 4*(619717-998*t+b1*b1+b2*b2+(b2-1)*(997-t)+18*b2)≤t*t := by
+    have heq : 997-b1-b2=997-t := by dsimp [t];ring
+    rw [heq] at h
     exact h
   nlinarith
 

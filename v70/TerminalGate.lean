@@ -108,8 +108,57 @@ theorem band_gate (P : Nat → Prop)
   · exact tail r h
   · exact band r hr (by omega)
 
+/-- Exact increasing-pair palette formulation, matching the public
+    Check101a.property statement (adapted from LowTry1760Match). -/
+abbrev Vert (r : Nat) := Fin (r^2+1)
+abbrev Edge (r : Nat) := {p : Vert r × Vert r // p.1 < p.2}
+
+def property (r : Nat) : Prop :=
+  ∀ color : Edge r → Fin r, ∃ S : List (Vert r),
+    S.Nodup ∧ S.length = r+1 ∧
+      ((List.finRange r).filter fun j =>
+        decide (∃ x ∈ S, ∃ y ∈ S, ∃ h : x < y, color ⟨(x,y),h⟩ = j)).length ≤ r-1
+
+theorem property_of_exclusion (r : Nat) (hr : 4≤r)
+    (terminal : FrameExclusion r) : property r := by
+  intro color
+  let c (x y : Vert r) : Fin r :=
+    if h : x < y then color ⟨(x,y),h⟩
+    else if h' : y < x then color ⟨(y,x),h'⟩ else ⟨0, by omega⟩
+  have eq (x y : Vert r) (ne : x ≠ y) : c x y = c y x := by
+    have n : x.val ≠ y.val := fun hh => ne (Fin.ext hh)
+    by_cases h : x < y
+    · have hval : x.val < y.val := h
+      have no : ¬ y < x := fun hrev => (Nat.not_lt_of_ge (Nat.le_of_lt hval)) hrev
+      simp only [c, dif_pos h, dif_neg no]
+    have nv : ¬ x.val < y.val := h
+    have h' : y < x := (show y.val < x.val by omega)
+    simp only [c, dif_neg h, dif_pos h']
+  obtain ⟨j,S,nodup,sz,miss⟩ := uniform_of_exclusion r hr terminal c eq
+  refine ⟨S,nodup,sz,?_⟩
+  let present (k : Fin r) := decide (∃ x ∈ S, ∃ y ∈ S, ∃ h : x < y, color ⟨(x,y),h⟩ = k)
+  have drop : ((List.finRange r).filter present).length < (List.finRange r).length := by
+    apply List.length_filter_lt_length_iff_exists.mpr
+    refine ⟨j, List.mem_finRange j, ?_⟩
+    intro hj
+    obtain ⟨x,hx,y,hy,h,hit⟩ := of_decide_eq_true hj
+    have bad := miss x hx y hy (by omega)
+    rw [show c x y = color ⟨(x,y),h⟩ from dif_pos h] at bad
+    exact bad hit
+  rw [List.length_finRange] at drop
+  change ((List.finRange r).filter present).length ≤ r-1
+  omega
+
+/-- This is deliberately a conditional result, not a proof of 998. -/
+theorem cutoff998_of_exclusion (terminal : ∀ r, 998≤r → FrameExclusion r) :
+    ∀ r, 998≤r → property r := by
+  intro r hr
+  exact property_of_exclusion r (by omega) (terminal r hr)
+
 #print axioms cap_of_no_omission
 #print axioms reduction
 #print axioms uniform_of_exclusion
 #print axioms band_gate
+#print axioms property_of_exclusion
+#print axioms cutoff998_of_exclusion
 end V70

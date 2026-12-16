@@ -74,6 +74,7 @@ theorem colourPairs_card (W : Finset V) (q : V→Finset K) (k : K) :
     apply Finset.card_image_of_injective
     intro x y e
     exact congrArg Prod.fst e
+  change (colourPairs W q k).card+U.card=U.card*U.card
   rw [he,Finset.card_sdiff_of_subset hd,Finset.card_product,hc]
   by_cases hz : U.card=0
   · simp [hz]

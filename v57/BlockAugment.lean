@@ -102,7 +102,7 @@ theorem parallelUpper (r a b w miss cross inner sigma p : Int)
 theorem poolCost (r k n w z : Int) (h : n=r*k-w+z) :
     (k-1)*r < n ↔ w-z<r := by
   rw [h]
-  nlinarith
+  constructor <;> intro hh <;> nlinarith
 
 theorem correctedV56 (w : Nat) (hw : 2≤w) (hcap : w≤91) :
     (3022:Nat)-2000+w*w/4 < 877*w := by

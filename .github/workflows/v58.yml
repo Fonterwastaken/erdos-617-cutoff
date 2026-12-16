@@ -1,0 +1,55 @@
+name: V58 saturated core and quantitative reserve
+on:
+  push:
+    branches: [v58-saturated-rigidity]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 v58/verify.py v58/Payment.lean
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: 81a5d257c8e410db227a6665ed08f64fea08e997
+          path: mathlib
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Exact graph and scalar replay
+        working-directory: mathlib
+        run: |
+          set -o pipefail
+          lake exe cache get Mathlib.Combinatorics.Hall.Finite Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Data.Fintype.Sigma Mathlib.Data.Fintype.Card Mathlib.Tactic.Ring Mathlib.Tactic.Linarith Mathlib.Tactic.FieldSimp
+          python3 ../v58/verify.py Payment.lean
+          { printf 'import Mathlib.Tactic.Ring\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Tactic.FieldSimp\nimport Mathlib.Data.Fintype.Sigma\nimport Mathlib.Data.Fintype.Card\n'; cat ../v56/HallSelector.lean; tail -n +4 ../v57/BlockAugment.lean; tail -n +4 ../v58/Saturated.lean; } > Combined.lean
+          lake env lean -DwarningAsError=true -o Combined.olean Combined.lean | tee combined.log
+          lake env lean -DwarningAsError=true -o Payment.olean Payment.lean | tee payment.log
+          if grep -q sorryAx combined.log payment.log; then exit 1; fi
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' combined.log)" -eq 22
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' payment.log)" -eq 6
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v58-kernel
+          path: |
+            mathlib/Combined.lean
+            mathlib/Payment.lean
+            mathlib/combined.log
+            mathlib/payment.log
+          if-no-files-found: warn

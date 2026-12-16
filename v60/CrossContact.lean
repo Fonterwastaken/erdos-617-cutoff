@@ -92,7 +92,7 @@ theorem crossContactAlternative (R z p y y' u v m n : Rat)
   have hm' : p*R<m := by linarith
   have hn' : p*R<n := by linarith
   have hpr : 0<p*R := mul_pos hp hR
-  have hbad := mul_lt_mul hm' hn'.le hpr (lt_trans hpr hn').le
+  have hbad := mul_lt_mul hm' hn'.le hpr (lt_trans hpr hm').le
   nlinarith
 
 variable {J W P E : Type} [DecidableEq J] [DecidableEq W] [DecidableEq P]
@@ -100,7 +100,7 @@ variable {J W P E : Type} [DecidableEq J] [DecidableEq W] [DecidableEq P]
     bounds the total missing-pair count by the summed group capacity. -/
 theorem finiteCharge [Fintype E] (labels : Finset J) (contacts : J→Finset W)
     (partners : J→W→Finset P) (g : J→Nat)
-    (f : E ↪ (Σ j : J, Σ _ : W, P))
+    (f : E ↪ (Σ _ : J, Σ _ : W, P))
     (hf : ∀ e : E, f e ∈ labels.sigma (fun j => (contacts j).sigma (partners j)))
     (hg : ∀ j ∈ labels, ∀ w ∈ contacts j, (partners j w).card≤g j) :
     Fintype.card E≤∑ j ∈ labels, (contacts j).card*g j := by

@@ -62,10 +62,9 @@ theorem fullCliqueDrop (adj : V → V → Prop)
     the full-clique outside-contact cap handled separately. -/
 theorem fullSupportMiss (r x y cross : Int)
     (hr : 4≤r) (hx : r-1≤x) (hy : 0≤y)
-    (hjoin : x*y≤cross) (hcross : cross≤r) : y≤1 := by
+    (hjoin : x*y≤cross) (hcross : cross≤y) : y=0 := by
   by_contra hn
-  have hy2 : 2≤y := by omega
-  have hm := mul_le_mul hx hy2 (by omega : 0≤(2:Int)) (by omega : 0≤x)
+  have hpos := mul_pos (show 0<x-1 by omega) (show 0<y by omega)
   nlinarith
 
 /-- With both deficits bounded by k>=2, the shifted bound forces at
@@ -106,7 +105,7 @@ theorem capacityContradiction (S : Finset L) (b owned : L→Nat)
     at least 26 of the original r private rows are full. -/
 theorem initialFullRows (S : Finset L) (b : L→Nat) (r : Nat) (i : L)
     (hi : i∈S) (hr : S.card=r) (hb : (∑ j∈S, b j)≤r-1)
-    (hbig : 26≤b i) (hrpos : 1≤r) :
+    (hbig : 26≤b i) :
     26≤(S.filter (fun j=>b j=0)).card := by
   classical
   let P := S.filter (fun j=>b j≠0)

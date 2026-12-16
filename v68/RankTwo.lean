@@ -82,7 +82,7 @@ theorem twoCliqueCover (adj : V → V → Prop)
 
 /-- Arithmetic: the edge-weight average forces an endpoint slack sum <=s. -/
 theorem averageContradiction (r s e fee : Int)
-    (hr : 1≤r) (hs : 0≤s) (hrs : s*s<r)
+    (hs : 0≤s) (hrs : s*s<r)
     (he : (r-1)*(r-s)≤e)
     (hfee : fee≤(r-1)*(r-1)*s)
     (hbad : (s+1)*e≤fee) (hr2 : 2≤r) : False := by
@@ -96,9 +96,17 @@ theorem averageContradiction (r s e fee : Int)
 theorem sumFeeLower {E : Type} [DecidableEq E] (S : Finset E)
     (fee : E → Nat) (s : Nat) (h : ∀ v∈S, s<fee v) :
     (s+1)*S.card≤∑ v∈S, fee v := by
-  calc
-    (s+1)*S.card = ∑ _v∈S, (s+1) := by simp [Nat.mul_comm]
-    _ ≤ ∑ v∈S, fee v := Finset.sum_le_sum (fun v hv => by have hh := h v hv; omega)
+  classical
+  revert h
+  induction S using Finset.induction_on with
+  | empty => simp
+  | @insert a S ha ih =>
+    intro h
+    have hS : ∀ v∈S, s<fee v := fun v hv => h v (Finset.mem_insert_of_mem hv)
+    have hA := h a (Finset.mem_insert_self a S)
+    have hh := ih hS
+    rw [Finset.card_insert_of_notMem ha,Finset.sum_insert ha,Nat.mul_succ]
+    omega
 
 /-- From exact edge-count and handshaking inequalities obtain a witness.
     Those two graph counting identities are proved in the written argument. -/
@@ -108,8 +116,11 @@ theorem feeWitness {E : Type} [DecidableEq E] (S : Finset E)
     (hfee : (∑ v∈S, fee v)≤(r-1)*(r-1)*s) :
     ∃ v∈S, fee v≤s := by
   by_contra hn
-  push_neg at hn
-  have hb := sumFeeLower S fee s hn
+  have hbad : ∀ v∈S, s<fee v := by
+    intro v hv
+    by_contra hv'
+    exact hn ⟨v,hv,by omega⟩
+  have hb := sumFeeLower S fee s hbad
   have he' : ((r:Int)-1)*((r:Int)-s)≤(S.card:Int) := by
     have h := (Int.ofNat_le.mpr he)
     push_cast [Nat.cast_sub (show 1≤r by omega),Nat.cast_sub hs] at h
@@ -122,8 +133,8 @@ theorem feeWitness {E : Type} [DecidableEq E] (S : Finset E)
     exact_mod_cast hb
   have hs' : (s:Int)*(s:Int)<(r:Int) := by exact_mod_cast hsmall
   have hr' : (2:Int)≤r := by exact_mod_cast hr
-  exact averageContradiction r s S.card (∑ v∈S, fee v) (by omega) (by omega)
-    hs' he' hf' hb' hr'
+  exact averageContradiction (r:Int) (s:Int) (S.card:Int)
+    (Int.ofNat (∑ v∈S, fee v)) (by omega) hs' he' hf' hb' hr'
 
 #print axioms mem_blockMiss
 #print axioms missClique

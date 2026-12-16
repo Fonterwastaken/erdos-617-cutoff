@@ -352,6 +352,7 @@ theorem incidenceCorrection (D h B b1 b2 a1 a2 aTail qTail pTail Q P : Int)
     (hrest : b2*(B-b1-b2+h-2)-qTail-(B-b1-b2)≤b2*aTail-pTail) :
     b1*b1+b2*b2+(b2-1)*(B-b1-b2)+b2*(h-2)-(b1+b2)*D≤Q-P := by
   have hh := mul_le_mul_of_nonneg_left ha (show 0≤b1-b2 by omega)
+  have hs2 := congrArg (fun x : Int=>b2*x) hs
   nlinarith
 
 /-- Exact full-budget rank-20 concentration without enumeration:
@@ -372,7 +373,7 @@ theorem fullBudgetRank20 (b1 b2 : Int)
       8*(619717-998*t+b1*b1+b2*b2+(b2-1)*(997-t)+18*b2)-2*t*t =
       (4*b2+1015-3*t)^2+(3919535-1886*t-3*t*t) := by dsimp [t];ring
   have hb : 4*(619717-998*t+b1*b1+b2*b2+(b2-1)*(997-t)+18*b2)≤t*t := by
-    convert h using 1 <;> dsimp [t] <;> ring
+    exact h
   nlinarith
 
 theorem fullBudgetTopThree20 (t b3 : Int)

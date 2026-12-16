@@ -1,0 +1,46 @@
+name: V53 exact asymmetric concentration and graph selector
+on:
+  push:
+    branches: [v53-adaptive998]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  arithmetic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 v53/seed_verify.py .2975 1 .6
+          python3 v53/seed_verify.py .275 1.275 .6
+          python3 v53/selector_verify.py
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Kernel check arithmetic and two-list graph lemma
+        working-directory: v53
+        run: |
+          set -o pipefail
+          echo leanprover/lean4:v4.32.0 > lean-toolchain
+          lean -DwarningAsError=true -o Selector.olean Selector.lean | tee selector.log
+          if grep -q sorryAx selector.log; then exit 1; fi
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' selector.log)" -eq 14
+          LEAN_PATH="$PWD" leanchecker --verbose --fresh Selector | tee replay.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v53-selector-kernel
+          path: |
+            v53/selector.log
+            v53/replay.log
+          if-no-files-found: warn

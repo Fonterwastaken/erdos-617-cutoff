@@ -1,0 +1,38 @@
+name: V70 exact original statement bridge
+on:
+  push:
+    branches: [v70-terminal-gate]
+    paths: ['v70/**', '.github/workflows/v70.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Robby955/erdos-617-fixed-cases
+          ref: 31bd462ca22b15e667c15d7122829d04672c424b
+          path: upstream
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Build conditional terminal bridge from source
+        run: |
+          set -o pipefail
+          elan override set leanprover/lean4:v4.32.0
+          export ELAN_TOOLCHAIN=leanprover/lean4:v4.32.0
+          python3 v70/replay_bridge.py upstream/cutoff-1760 v70/TerminalGate.lean | tee v70-bridge.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v70-bridge
+          path: v70-bridge.log

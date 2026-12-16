@@ -322,6 +322,60 @@ theorem lowBudgetMonotone (R c k n : Int)
     (show 0≤R+997-2*c-n by omega)
   nlinarith
 
+
+/-- Growing-rank version of the concentrated-pair exclusion. -/
+theorem concentratedPairGrowing (r h B t s q : Int)
+    (hr : 998≤r) (hh : 2*h≤r) (hhscale : 10*(h*(h-2))≤7*r)
+    (hB : B≤r-1) (ht : 9*r≤10*t) (hsmall : 40*s≤r)
+    (hq : 2*r+t-2-2*s≤q)
+    (hglobal : (q+s)*(r-s)≤2*r*r+r*h*(h-2)+r*(B-t)+2*h) :
+    False := by
+  have hrs : 0≤r-s := by omega
+  have h1 := mul_le_mul_of_nonneg_right (show 2*r+t-2-s≤q+s by omega) hrs
+  have h2 := mul_le_mul (show 23*r-16≤8*(2*r+t-2-s) by omega)
+    (show 39*r≤40*(r-s) by omega) (show 0≤39*r by omega)
+    (show 0≤8*(2*r+t-2-s) by omega)
+  have h3 := mul_le_mul_of_nonneg_left hhscale (show 0≤32*r by omega)
+  have h4 := mul_le_mul_of_nonneg_left (show 10*(B-t)≤r by omega)
+    (show 0≤32*r by omega)
+  have h5 := mul_pos (show 0<r by omega) (show 0<r-944 by omega)
+  nlinarith
+
+/-- The uniform cheap-transversal budget is strictly positive whenever
+    r-1 >= 2 B^2, with a=B-h and z=h-3. Denominators are cleared. -/
+theorem lowBudgetUniform (R a z : Int) (ha : 0≤a) (hz : 0≤z)
+    (hR : 2*(a+z+3)^2≤R) :
+    0<2*(2*R-(a+1)*(a+2))^2-
+      (4*R+a*a)*((a+2*z+6)^2-4*(z+3)) := by
+  let R0 := 2*(a+z+3)^2
+  let c := (a+1)*(a+2)
+  let n := (a+2*z+6)^2-4*(z+3)
+  have hbase : 0<2*(2*R0-c)^2-(4*R0+a*a)*n := by
+    have he : 2*(2*R0-c)^2-(4*R0+a*a)*n =
+        32*z^3*a+32*z^3+68*z^2*a^2+304*z^2*a+256*z^2+
+        44*z*a^3+348*z*a^2+896*z*a+672*z+
+        9*a^4+96*a^3+426*a^2+840*a+584 := by
+      dsimp [R0,c,n]
+      ring
+    rw [he]
+    positivity
+  have hs : 0≤4*R0-2*c-n := by
+    have he : 4*R0-2*c-n =4*z*z+12*z*a+28*z+5*a*a+30*a+44 := by
+      dsimp [R0,c,n]
+      ring
+    rw [he]
+    positivity
+  have hR' : R0≤R := hR
+  have hm := mul_nonneg (show 0≤R-R0 by omega)
+    (show 0≤8*(R+R0)-8*c-4*n by omega)
+  have he : (2*(2*R-c)^2-(4*R+a*a)*n)-
+       (2*(2*R0-c)^2-(4*R0+a*a)*n) =
+       (R-R0)*(8*(R+R0)-8*c-4*n) := by ring
+  change 0<2*(2*R-c)^2-(4*R+a*a)*n
+  omega
+
+#print axioms concentratedPairGrowing
+#print axioms lowBudgetUniform
 #print axioms disjointWeightBudget
 #print axioms cheapCapacity
 #print axioms cheapTransversal

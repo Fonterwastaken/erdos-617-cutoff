@@ -302,6 +302,79 @@ theorem noDoubleFull (adj : V → V → Prop) [DecidableRel adj]
       exact hcj v hvn)
   exact hmiss v (by simp) (fullAbsorption adj sym p hp hmax i j hij v hv hrowi hci y hy)
 
+
+/-- First deletion without a separately assumed surviving-support premise:
+    a lost singleton was itself deleted, and a lost double is impossible. -/
+theorem firstDeletionNoLost (adj : V → V → Prop) [DecidableRel adj]
+    (sym : ∀ ⦃x y : V⦄, adj x y → adj y x) (p : L ↪ V)
+    (hp : V56.Independent adj (Finset.univ.map p))
+    (hmax : ∀ S : Finset V, V56.Independent adj S → S.card≤Fintype.card L)
+    (F : Finset L) (S : Finset V)
+    (hF : 3≤F.card) (hs : V56.Independent adj S)
+    (hrow : ∀ i∈F, (V65.privateVertices adj p i).card=Fintype.card L)
+    (hcontact : ∀ i∈F, ∀ x, x∉V65.privateVertices adj p i →
+       ((V65.privateVertices adj p i).filter (fun y=>adj x y)).card≤1)
+    (havoid : ∀ i∈F, Disjoint S (V65.privateVertices adj p i))
+    (htwo : ∀ x∈S, (V56.supports adj p x).card≤2) :
+    S.card≤(Finset.univ\F).card := by
+  classical
+  have hfsize : F.card≤Fintype.card L := by
+    simpa using Finset.card_le_card (Finset.subset_univ F)
+  apply firstDeletion adj sym p hp hmax F S hF hs hrow hcontact havoid _ htwo
+  intro x hx
+  by_contra hn
+  let U := V56.supports adj p x
+  have hsub : U⊆F := by
+    intro i hi
+    by_contra hif
+    have hc : 0<(U\F).card := Finset.card_pos.mpr
+      ⟨i,Finset.mem_sdiff.mpr ⟨hi,hif⟩⟩
+    exact hn hc
+  have hpos : 1≤U.card := by
+    have h := V65.supportBound adj sym p hp hmax {x} U
+      (V65.singletonIndependent adj x) (by
+        intro z hz
+        have e := Finset.mem_singleton.mp hz
+        subst z
+        exact Finset.Subset.rfl)
+    simpa using h
+  obtain ⟨i,hi⟩ := Finset.card_pos.mp hpos
+  have hiF := hsub hi
+  by_cases hone : U.card=1
+  · have he : U=({i}:Finset L) := by
+      ext j
+      constructor
+      · intro hj
+        exact Finset.mem_singleton.mpr (Finset.card_le_one.mp (by omega : U.card≤1) j hj i hi)
+      · intro hj
+        have e := Finset.mem_singleton.mp hj
+        subst j
+        exact hi
+    have hxi : x∈V65.privateVertices adj p i := (V65.mem_private adj p i x).mpr he
+    exact (Finset.disjoint_left.mp (havoid i hiF)) hx hxi
+  · have hupper : U.card≤2 := htwo x hx
+    have h2 : U.card=2 := by omega
+    have hEr : (U.erase i).card=1 := by rw [Finset.card_erase_of_mem hi,h2]
+    obtain ⟨j,hj⟩ := Finset.card_pos.mp (by omega : 0<(U.erase i).card)
+    have hji := (Finset.mem_erase.mp hj).1
+    have hjU := (Finset.mem_erase.mp hj).2
+    have hjF := hsub hjU
+    have hij := Ne.symm hji
+    have he : U=({i,j}:Finset L) := by
+      symm
+      apply Finset.eq_of_subset_of_card_le
+      · intro k hk
+        rcases Finset.mem_insert.mp hk with e|hk
+        · subst k; exact hi
+        · have e := Finset.mem_singleton.mp hk
+          subst k; exact hjU
+      · rw [h2]
+        simp [hij]
+    exact noDoubleFull adj sym p hp hmax i j hij x he
+      (by rw [hrow i hiF]; omega) (by rw [hrow j hjF]; omega)
+      (hcontact i hiF) (hcontact j hjF)
+
+#print axioms firstDeletionNoLost
 #print axioms fullAbsorption
 #print axioms noDoubleFull
 #print axioms avoidOne

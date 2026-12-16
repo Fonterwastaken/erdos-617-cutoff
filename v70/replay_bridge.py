@@ -15,7 +15,7 @@ for line in (root / "sources.sha256").read_text().splitlines():
     digest, path = line.split(maxsplit=1)
     manifest[Path(path).name] = digest
 allowed = {"propext", "Classical.choice", "Quot.sound"}
-names = ["V70.cap_of_no_omission", "V70.reduction", "V70.uniform_of_exclusion", "V70.band_gate"]
+names = ["V70.cap_of_no_omission", "V70.reduction", "V70.uniform_of_exclusion", "V70.band_gate", "V70.property_of_exclusion", "V70.cutoff998_of_exclusion"]
 with tempfile.TemporaryDirectory(prefix="v70-") as directory:
     build = Path(directory)
     env = {k:v for k,v in os.environ.items() if not k.startswith(("LEAN_", "LAKE_"))}
@@ -52,4 +52,6 @@ with tempfile.TemporaryDirectory(prefix="v70-") as directory:
     for name in names:
         m = re.search(r"'"+re.escape(name)+r"' depends on axioms: \[(.*?)\]",result.stdout)
         assert m and set(m[1].split(", ")).issubset(allowed),name
-    print("PASS conditional terminal bridge; NOT a proof of FrameExclusion(998)")
+    fresh = run("leanchecker", "--verbose", "--fresh", "TerminalGate")
+    assert "replaying TerminalGate with --fresh" in fresh
+    print("PASS conditional terminal bridge and fresh kernel replay; NOT a proof of FrameExclusion(998)")

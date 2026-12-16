@@ -247,7 +247,15 @@ theorem jointMoment {I : Type} [DecidableEq I] (J : Finset I)
       have hi := ih ((Finset.subset_insert k U).trans hU)
       omega
   have hh := hm J Finset.Subset.rfl
-  rw [←Finset.mul_sum,Finset.sum_add_distrib,←Finset.mul_sum,←Finset.mul_sum,
+  have mulsum (c : Int) (f : I→Int) (U : Finset I) :
+      (∑ k∈U,c*f k)=c*(∑ k∈U,f k) := by
+    induction U using Finset.induction_on with
+    | empty => simp
+    | @insert k U hk ih =>
+      rw [Finset.sum_insert hk,Finset.sum_insert hk,ih]
+      ring
+  rw [mulsum (2*S*M) n J,Finset.sum_add_distrib,
+    mulsum (S*S) (fun k=>p k+n k) J,mulsum (M*M) s J,
     Finset.sum_add_distrib,hsumS,hsumM,hsumP] at hh
   by_contra hn
   have hp := mul_neg_of_pos_of_neg hS (show S*(P+M)-M*M<0 by omega)
@@ -325,11 +333,11 @@ theorem starRepeat {I : Type} [DecidableEq I] (J A B : Finset I)
 
 /-- Strengthen V57's parallel-group budget by the actual matching waste
     and repeated foreign labels. All quantities are integer counts. -/
-theorem parallelColourBudget (E m delta waste repeat M S K : Int)
-    (hcommon : M=delta+2*m+repeat)
+theorem parallelColourBudget (E m delta waste eta M S K : Int)
+    (hcommon : M=delta+2*m+eta)
     (hslack : S=K-E-waste)
     (hmissing : M-S≤m) :
-    E+m+delta+waste+repeat≤K := by omega
+    E+m+delta+waste+eta≤K := by omega
 
 #print axioms starRepeat
 #print axioms parallelColourBudget

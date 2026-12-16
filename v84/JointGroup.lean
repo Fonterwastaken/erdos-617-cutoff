@@ -112,10 +112,7 @@ theorem sumMissBound {V : Type} [DecidableEq V] (Z : Finset V)
     z*(∑ v∈Z,m v)≤Z.card*A := by
   have hh := V56.sumNatMono Z (fun v=>z*m v) (fun _=>A) h
   have hl : (∑ v∈Z,z*m v)=z*(∑ v∈Z,m v) := by
-    induction Z using Finset.induction_on with
-    | empty => simp
-    | @insert v Z hv ih =>
-      rw [Finset.sum_insert hv,Finset.sum_insert hv,ih,Nat.mul_add]
+    simpa [Nat.mul_comm] using V81.sumMul Z m z
   rw [hl] at hh
   simpa using hh
 

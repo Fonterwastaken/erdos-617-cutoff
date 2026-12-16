@@ -98,13 +98,14 @@ def cyclic(b):
 
 def heavy(b):
     h=len(b);S=[]
-    # Preserve the directed successor cycle but pack most heavy units
-    # into the other heavy labels.
+    # Every proper nonempty label subset loses at least two outgoing
+    # units (two directed successor cycles). Thus strict Hall capacity
+    # holds on every proper subset even with one extra owner at label 0.
+    # Pack half the heavy units into the other heavy labels.
     for i,bi in enumerate(b):
         for k in range(bi+(i==0)):
-            j=(i+1+k%(h-1))%h
-            if i<3 and k>0:j=(i+1+k%2)%3
-            if i==j:j=(i+1)%3
+            j=(i+1+max(0,k-2)%(h-1))%h
+            if i<3 and k>=max(2,bi//2):j=(i+1+k%2)%3
             S.append((i,j))
     return S
 

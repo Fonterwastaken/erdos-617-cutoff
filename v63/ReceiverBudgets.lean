@@ -42,7 +42,7 @@ theorem lowGroupCap (w A a d j E z x : Rat)
   nlinarith
 
 theorem aggregateGroup (Q D j E n Delta a : Rat)
-    (hD : 0≤D) (hD1 : D≤1) (hj : 0≤j) (hja : j≤a)
+    (hD1 : D≤1) (hj : 0≤j) (hja : j≤a)
     (hE : 0≤E) (hn : n≤17)
     (hquota : Q*Delta≤j*D+n*E) (hDelta : 0<Delta) :
     Q≤(a+17*E)/Delta := by

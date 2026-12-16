@@ -4,6 +4,7 @@ import Mathlib.Tactic.Linarith
 
 open Finset
 namespace V57
+set_option linter.unusedSectionVars false
 variable {L V : Type} [DecidableEq L] [DecidableEq V] [Fintype L]
 
 /-- Unlike V56.extendPivots, the support set may be enlarged beyond the

@@ -39,9 +39,10 @@ jobs:
           cp ../v56/HallSelector.lean .
           cp ../v57/BlockAugment.lean .
           lake env lean -DwarningAsError=true -o HallSelector.olean HallSelector.lean | tee hall.log
-          lake env bash -c 'export LEAN_PATH="$PWD:$LEAN_PATH"; lean -DwarningAsError=true -o BlockAugment.olean BlockAugment.lean' | tee block.log
+          { printf 'import Mathlib.Tactic.Ring\nimport Mathlib.Tactic.Linarith\n'; cat HallSelector.lean; tail -n +4 BlockAugment.lean; } > Combined.lean
+          lake env lean -DwarningAsError=true -o Combined.olean Combined.lean | tee block.log
           if grep -q sorryAx hall.log block.log; then exit 1; fi
-          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' block.log)" -eq 7
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' block.log)" -eq 20
       - uses: actions/upload-artifact@v4
         if: always()
         with:

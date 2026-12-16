@@ -204,7 +204,7 @@ theorem firstDeletion (adj : V → V → Prop) [DecidableRel adj]
       have he := Finset.mem_singleton.mp hi
       subst i
       exact Finset.mem_union.mpr (Or.inr hj)
-    have hc := V65.noExtension adj sym p hp hmax T R (V56.independent_mono adj hs hTS)
+    have hc := V65.noExtension adj sym p hp hmax T R (I∪J) (V56.independent_mono adj hs hTS)
       hi hd htr hT hRS
     have hU := Finset.card_union_le I J
     change I.card<T.card at hdef

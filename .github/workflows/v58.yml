@@ -42,7 +42,7 @@ jobs:
           lake env lean -DwarningAsError=true -o Payment.olean Payment.lean | tee payment.log
           if grep -q sorryAx combined.log payment.log; then exit 1; fi
           test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' combined.log)" -eq 22
-          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' payment.log)" -eq 6
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' payment.log)" -eq 10
       - uses: actions/upload-artifact@v4
         if: always()
         with:

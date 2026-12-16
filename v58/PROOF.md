@@ -59,3 +59,25 @@ The universal cheap saturation statement remains unproved. In particular V58 doe
 ## 5. Formalization scope
 
 V57 poolCost failed because the iff was passed directly to nlinarith. The corrected module explicitly proves both directions. V58 adds the finite saturated-allocation theorem (bijective slot assignment), exact reserve multiplication and summed rigidity arithmetic, and the scalar interval checks. These are formal conditional interfaces; no theorem asserting the complete original balanced-colouring result at 998 is included.
+
+## 6. V58B — a quantitative boundary theorem for cheap Hall cuts
+
+This extends section 3 to a light block with selected boundary doubles. It connects capacity with actual assigned misses without claiming universal costed saturation.
+
+Take any nonempty light label set J, with t=B_J-D_J. Include every internal double, assigned to its minimum-miss support in J. In addition choose F distinct doubles having exactly one support in J, and assign each to that support, **provided its actual missed mass into the supported private clique is <=X=.047012**. The total included double count is <=r. These are owners in rows indexed by J; no vertex is assigned twice. For every row, the same quota gives o(1-X-o/2)<=d<=a, hence o<=O=.052. The original graph supplies all pivot exchanges.
+
+Partition missing pairs within these enlarged rows into two classes. If a pair has any selected boundary double as an endpoint, count it as an external pair (no routing condition on its outside support). Otherwise route it once to a light alternate inside J by V49. Write c_ext and c_int for the total normalized pair masses in the two classes, so sum m_i=c_ext+c_int. All internal receiver arguments of section 3 remain valid: the routing and common missed-list argument uses only internal doubles and private endpoints; the contact charge uses the full G_i and m_i, still bounded by X o_i+o_i²/2. For specific internal alternate j, the shifted estimate still bounds X_ij, since the double with that alternate is internal. The total mass and deficit budgets are unchanged upper bounds B=1.002. Thus sum s_i >= (123/20)c_int. Each selected boundary endpoint has missing incidence mass at most X+O (counting all other owned doubles as missing), so c_ext <= (X+O)eF.
+
+The exact accounting identity is now sum s_i=c_int+c_ext+e(t-F), even when F>t. Combining gives
+  (103/20)c_int <= e(t-F)+c_ext <= e(t-(1-X-O)F).
+In particular, with 1-X-O=.900988, we obtain the necessary boundary constraint
+  t >= .900988 F.
+This holds for every light subset J and every chosen collection of its cheap boundary doubles; it does not depend on a saturated orientation. In integer units, 900988 F <= 1000000 t. Hence if t<=9, necessarily F<=t (otherwise F>=t+1 and .900988(t+1)>t). For arbitrary t, it implies F<=floor(1000000 t/900988).
+
+Apply this to a restricted Hall cut for assignment of light-light doubles with cap X: every internal light-light double has at least one eligible support by the shifted minimum-miss bound, and every boundary double forced into J has miss <=X by eligibility. For any cut of slack t<=9, the necessary Hall inequality D_J+F<=B_J is now automatic. This proves that any actual obstruction to such a cheap allocation must have a cut with slack >=10. For cuts of larger slack the inequality is not strong enough to guarantee capacity; in particular this is not a proof of universal cheap allocation. Mixed doubles are covered only when their actual miss into the light endpoint is <=X. No assertion is made for arbitrary mixed doubles.
+
+In the special case F=t (all aggregate slack filled by cheap boundary doubles), the same inequalities give
+  c_int+c_ext <= (123/103)(X+O)e*t < .119 e*t.
+If the resulting individual rows are saturated, and t<=6, this implies every row's integer missing cost is <.714(r-1), below the .72(r-1) sufficient threshold in section 2. This is a conditional low-cost saturation theorem. The hypotheses include actual saturation and cheap mixed ownership; they have not been established for all frames.
+
+The Lean module now also certifies the boundary accounting inequalities and the integer threshold 9. These steps remove small-slack cuts as possible obstructions, but the general saturation/representative obligation remains. No global cutoff follows.

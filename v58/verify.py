@@ -26,6 +26,12 @@ print('EXACT V58 payment factor 123/20 on 128 intervals; min extra ratio',float(
 assert F('.176')*997>170 and (F('.057')**2-F('.047')**2)*997>1
 assert F(100,103)<1 and F(60,103)<F('.72')
 print('PASS: quantitative reserve, slack <=5 no overflow, saturated selector cost and cross bounds')
+q=X+O
+assert 1-q==F(900988,1000000)
+assert all((1-q)*(t+1)>t for t in range(10))
+assert F(123,103)*q<F('.119')
+assert 6*F('.119')<F('.72')
+print('PASS: cheap boundary Hall cuts of slack <=9; conditional cheap saturation at slack <=6')
 head="""import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
@@ -95,6 +101,25 @@ theorem crossingSafety (R : Rat) (hR : 997≤R) :
   have h2 := mul_pos hp h1
   unfold sq
   nlinarith
+theorem boundaryBudget (e t F ci ce s : Rat) (he : 0<e) (hi : 0≤ci)
+    (hs : s=ci+ce+e*(t-F)) (hp : (123:Rat)/20*ci≤s)
+    (hx : ce≤(99012:Rat)/1000000*e*F) :
+    (900988:Rat)/1000000*F≤t := by
+  by_contra hn
+  have hh : t-(900988:Rat)/1000000*F<0 := by linarith
+  have hh2 := mul_neg_of_pos_of_neg he hh
+  nlinarith
+theorem boundaryCutSmall (t F : Nat) (ht : t≤9)
+    (h : 900988*F≤1000000*t) : F≤t := by omega
+theorem filledCost (e t ci ce s : Rat)
+    (hs : s=ci+ce) (hp : (123:Rat)/20*ci≤s)
+    (hx : ce≤(99012:Rat)/1000000*e*t) :
+    ci+ce≤(123:Rat)/103*((99012:Rat)/1000000)*e*t := by linarith
+theorem filledSix : (123:Rat)/103*(99012/1000000)*6<18/25 := by decide +kernel
+#print axioms boundaryBudget
+#print axioms boundaryCutSmall
+#print axioms filledCost
+#print axioms filledSix
 #print axioms payment
 #print axioms reserveFactor
 #print axioms sumBudget

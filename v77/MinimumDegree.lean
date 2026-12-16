@@ -270,6 +270,122 @@ theorem forcedSwap (gap n improvement : Int)
     (hgap : n*improvement<gap)
     (hbudget : gap≤n*improvement) : False := by omega
 
+
+/-- A low-weight double forces all missed private vertices of its
+    alternate to pay the same weight deficit. -/
+theorem missedSurplus (adj : V→V→Prop) [DecidableRel adj]
+    (sym : ∀ ⦃x y : V⦄,adj x y→adj y x) (p : L ↪ V)
+    (hp : V56.Independent adj (Finset.univ.map p))
+    (w : V→Nat)
+    (hmin : ∀ S : Finset V,V56.Independent adj S→S.card=Fintype.card L→
+      (∑ x∈Finset.univ.map p,w x)≤∑ x∈S,w x)
+    (i j : L) (hij : i≠j) (v : V) (r : Nat)
+    (hv : V56.supports adj p v=({i,j}:Finset L))
+    (hr : r≤w (p i)) :
+    ((V65.privateVertices adj p j).filter (fun y=>¬adj v y)).card*(r-w v)≤
+      ∑ y∈V65.privateVertices adj p j,(w y-w (p j)) := by
+  classical
+  let A := V65.privateVertices adj p j
+  have hh := V56.sumNatMono A
+    (fun y=>if ¬adj v y then r-w v else 0)
+    (fun y=>w y-w (p j)) (by
+      intro y hy
+      by_cases hn : adj v y
+      · simp [hn]
+      · have hb := doubleWeight adj sym p hp w hmin i j hij v y hv hy hn
+        simp only [hn,not_false_eq_true,if_true]
+        omega)
+  rw [←Finset.sum_filter] at hh
+  simpa [A] using hh
+
+/-- A double's degree deficit times its total missed private mass
+    pays a quadratic fee to the private surplus. -/
+theorem deficitFee (r bsum peak d x y t S : Int)
+    (hb : bsum≤peak) (ht : t=max 0 (r-d))
+    (hcontact : 2*r-bsum≤d+x+y)
+    (hfee : t*(x+y)≤S) :
+    t*(r-peak+t)≤S := by
+  by_cases hd : d≤r
+  · have hh : t=r-d := by rw [ht,max_eq_right];omega
+    have h := mul_le_mul_of_nonneg_left (show r-peak+t≤x+y by omega)
+      (show 0≤t by omega)
+    exact h.trans hfee
+  · have hh : t=0 := by rw [ht,max_eq_left];omega
+    simpa [hh] using hfee
+
+/-- Cauchy's inequality and completing the square bound how much
+    total low-degree deficit can exceed the private surplus. -/
+theorem surplusQuadratic (D L T S Z : Int)
+    (hD : 0<D) (hT : 0≤T) (hZ : Z=max 0 (D-L))
+    (hfee : L*T*D+T*T≤D*D*S) :
+    4*(T-S)≤Z*Z := by
+  have hz : D-L≤Z := by rw [hZ];exact le_max_right _ _
+  have hdt : 0≤D*T := mul_nonneg (by omega) hT
+  have hm := mul_le_mul_of_nonneg_right hz hdt
+  have hs := sq_nonneg (2*T-D*Z)
+  have he : 4*(D*D*(T-S))≤D*D*(Z*Z) := by nlinarith
+  by_contra hn
+  have hp := mul_lt_mul_of_pos_left (show Z*Z<4*(T-S) by omega)
+    (mul_pos hD hD)
+  nlinarith
+
+/-- The private surplus and double deficit must fit under the actual
+    total graph degree quota. This is the scalar terminal for D=E. -/
+theorem exchangeDegreeBudget (r h D B Q P priv0 S T rest Z : Int)
+    (hB : B=D-1)
+    (hpriv : priv0=h*r*(r-1)-(2*r-1)*B+Q+2*r*D-P)
+    (hW : r*D-T≤rest)
+    (hupper : priv0+S+rest≤h*r*(r-1)+r*h*(h-1)+2*h)
+    (hfee : 4*(T-S)≤Z*Z) :
+    4*(r*D+D+2*r-1+Q-P-r*h*(h-1)-2*h)≤Z*Z := by
+  subst B
+  nlinarith
+
+/-- The smaller pivot incidence bounds on the remaining labels
+    sharpen the two-largest-deficit estimate. Written sums in the
+    hypotheses are explicit scalar quantities. -/
+theorem incidenceCorrection (D h B b1 b2 a1 a2 aTail qTail pTail Q P : Int)
+    (hb : b2≤b1) (ha : a1≤D)
+    (hs : a1+a2+aTail=2*D)
+    (hQ : Q=b1*b1+b2*b2+qTail)
+    (hP : P=b1*a1+b2*a2+pTail)
+    (hrest : b2*(B-b1-b2+h-2)-qTail-(B-b1-b2)≤b2*aTail-pTail) :
+    b1*b1+b2*b2+(b2-1)*(B-b1-b2)+b2*(h-2)-(b1+b2)*D≤Q-P := by
+  have hh := mul_le_mul_of_nonneg_left ha (show 0≤b1-b2 by omega)
+  nlinarith
+
+/-- Exact full-budget rank-20 concentration without enumeration:
+    completing a square gives a quadratic positive for t<=871. -/
+theorem fullBudgetRank20 (b1 b2 : Int)
+    (h1 : 0≤b1) (h2 : 0≤b2)
+    (h : 4*(619717-998*(b1+b2)+b1*b1+b2*b2+
+          (b2-1)*(997-b1-b2)+18*b2)≤(b1+b2)*(b1+b2)) :
+    872≤b1+b2 := by
+  let t := b1+b2
+  have ht : 0≤t := by dsimp [t];omega
+  by_contra hn
+  have hle : t≤871 := by dsimp [t] at *;omega
+  have hpos := mul_nonneg (show 0≤871-t by omega) (show 0≤4499+3*t by omega)
+  have hp : 906≤3919535-1886*t-3*t*t := by nlinarith
+  have hs := sq_nonneg (4*b2+1015-3*t)
+  have he :
+      8*(619717-998*t+b1*b1+b2*b2+(b2-1)*(997-t)+18*b2)-2*t*t =
+      (4*b2+1015-3*t)^2+(3919535-1886*t-3*t*t) := by dsimp [t];ring
+  have hb : 4*(619717-998*t+b1*b1+b2*b2+(b2-1)*(997-t)+18*b2)≤t*t := by
+    convert h using 1 <;> dsimp [t] <;> ring
+  nlinarith
+
+theorem fullBudgetTopThree20 (t b3 : Int)
+    (ht : 872≤t) (htail : 997-t≤18*b3) :
+    879≤t+b3 := by omega
+
+#print axioms missedSurplus
+#print axioms deficitFee
+#print axioms surplusQuadratic
+#print axioms exchangeDegreeBudget
+#print axioms incidenceCorrection
+#print axioms fullBudgetRank20
+#print axioms fullBudgetTopThree20
 #print axioms weightedRankCap
 #print axioms closureSize
 #print axioms weightedSparse

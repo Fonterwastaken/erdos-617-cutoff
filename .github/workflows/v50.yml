@@ -1,0 +1,92 @@
+name: V50 source-pinned audit and exact seed at 998
+on:
+  push:
+    branches: [v50-audit998]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Robby955/erdos-617-fixed-cases
+          ref: 31bd462ca22b15e667c15d7122829d04672c424b
+          path: upstream
+          persist-credentials: false
+      - name: Exact rational seed cover
+        run: python3 v50/seed_verify.py
+      - name: Authenticate published 1760 sources
+        working-directory: upstream/cutoff-1760
+        run: sha256sum -c --quiet SHA256SUMS
+      - run: python3 v50/audit1760.py upstream/cutoff-1760 probe
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Check schedule arithmetic
+        run: |
+          set -o pipefail
+          lean +leanprover/lean4:v4.32.0 -DwarningAsError=true v50/ScheduleScalar.lean | tee scalar.log
+          if grep -q sorryAx scalar.log; then exit 1; fi
+      - name: Original 1760 exact predicate replay
+        working-directory: probe
+        run: |
+          set -o pipefail
+          echo leanprover/lean4:v4.32.0 > lean-toolchain
+          lean -o LowNewArithmetic.olean LowNewArithmetic.lean
+          LEAN_PATH="$PWD" lean Probe.lean | tee rows.log
+      - name: Count exact predicates
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          a=re.findall(r'\("ROW",\s*(\d+),\s*(\d+),\s*(true|false),\s*(true|false)\)',Path('probe/rows.log').read_text())
+          for R in ('1760','998'):
+              b=[x for x in a if x[0]==R]
+              assert len(b)==279,(R,len(b))
+              print("EXACT",R,len(b),sum(x[2]=='true' for x in b),sum(x[3]=='true' for x in b),sum(x[2:]==('true','true') for x in b))
+              if R=='1760':assert all(x[2:]==('true','true') for x in b)
+              else:assert all(x[2]=='false' for x in b)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v50-diagnostic
+          path: |
+            scalar.log
+            probe/rows.log
+          if-no-files-found: warn
+  baseline:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Robby955/erdos-617-fixed-cases
+          ref: 31bd462ca22b15e667c15d7122829d04672c424b
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Independent baseline 1760 only
+        working-directory: cutoff-1760
+        run: |
+          sha256sum -c --quiet SHA256SUMS
+          python3 -IBS check_schedule.py
+          python3 -IBS replay.py ../run-1760 --jobs 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upstream1760-baseline
+          path: run-1760
+          if-no-files-found: warn

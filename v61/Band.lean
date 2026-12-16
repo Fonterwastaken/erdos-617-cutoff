@@ -47,7 +47,8 @@ theorem affineBand (R b : Nat) (hR : 997≤R) (hRhi : R≤1808)
     nlinarith
   · have hs' : 0≤(W b:Int)-(b:Int)-14 := by omega
     have hh := mul_nonneg (sub_nonneg.mpr hsh) hs'
-    nlinarith
+    have hz' : 0 < 100*(1808:Int)*((b:Int)+14)-100*(W b:Int)*(1808-25)-3094 := hz
+    nlinarith only [hz',hh]
 
 theorem collapseBudget (R B b w : Int) (hR : 997≤R) (hB : b+13≤B)
     (h : 100*R*(B+1)≤100*w*(R-25)+238*(B-b)) :

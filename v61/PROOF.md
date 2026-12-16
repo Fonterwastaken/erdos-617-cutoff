@@ -115,3 +115,6 @@ Remaining global blockers: low mixed partners, heavy-heavy double owners, and do
 
 ## V61B follow-up
 See `BAND.md`: the pure all-high .90 family is excluded on the entire finite band 998<=r<=1809 by dominant-group concentration, minimum incident counts, and 168 exact affine endpoint comparisons. This is a genuine family-level exclusion with the stated inherited graph hypotheses, not a global cutoff.
+
+## V61C follow-up
+See `DEGREE.md`: the actual light-miss deficiency budget within each .56-high group and the summed degree of all contact endpoints yield a stronger exclusion of the pure mixed .56 family throughout 998..1809, and joint payment up to group cap .65(r-1) with arbitrary light-light groups and no heavy-heavy/low mixed doubles.

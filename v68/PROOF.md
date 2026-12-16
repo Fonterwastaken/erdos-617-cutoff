@@ -74,3 +74,7 @@ Using the original quota yields the new coupled inequality
 Unlike summing external degree lower bounds, this deducts repeated contacts on both endpoints of a missing pair. It strengthens V67 section 3 from missing pairs of doubles alone to all missing pairs in the full block. It can be paired with the near-balanced clique cover to track the overlap of exterior contacts into its two sides.
 
 This is a finite double-counting proof. No upper bound on the right-side penalty or on all crossing degrees has yet been obtained that forces a contradiction for every possible minimal core. The inequality is not a cutoff certificate.
+
+## 6. Kernel verification
+
+The corrected V68 CI run [49852540720](https://github.com/Fonterwastaken/erdos-617-cutoff/actions/runs/49852540720) at commit efc5afadbb749b66da3e493536c21b2adb20ccb0 completed successfully. It checked the combined module with warnings as errors, audited 69 printed declarations, and rejected sorryAx. All seven V68 declarations passed; the actual graph cover is conditional on the selected pair, and the witness lemma is conditional on the counted edge cardinality and fee sum. The two graph-counting identities and sections 2, 4 and 5 are written mathematical arguments, not yet integrated kernel statements. The first run failed on a missing sum-order lemma, a deprecated tactic and an integer-cast mismatch; these were corrected. The global cutoff remains unproved.

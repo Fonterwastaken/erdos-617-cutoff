@@ -70,7 +70,7 @@ theorem reserveFactor (s c C tau beta : Rat) (hb : 0<beta) (hc : 0<c) (hcap : câ
   have heq : 2*tau*(c/beta)-2*sq (c/beta)-(123:Rat)/20*c =
       c*(2*tau*beta-2*c-(123:Rat)/20*sq beta)/sq beta := by
     unfold sq
-    field_simp [ne_of_gt hb] <;> ring
+    field_simp [ne_of_gt hb]
   have he : 0 < 2*tau*(c/beta)-2*sq (c/beta)-(123:Rat)/20*c := by
     rw [heq]
     exact div_pos hpos (mul_pos hb hb)

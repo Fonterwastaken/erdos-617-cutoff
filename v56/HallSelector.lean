@@ -62,8 +62,12 @@ theorem minimalDeficient_exists (q : V → Finset L) (S : Finset V)
   | H S ih =>
     by_cases hm : ∀ U : Finset V, U ⊂ S → ¬ Deficient q U
     · exact ⟨S,Finset.Subset.rfl, h, hm⟩
-    · push_neg at hm
-      obtain ⟨U,hu,hdef⟩ := hm
+    · have hex : ∃ U : Finset V, U ⊂ S ∧ Deficient q U := by
+        by_contra hn
+        apply hm
+        intro U hu hd
+        exact hn ⟨U,hu,hd⟩
+      obtain ⟨U,hu,hdef⟩ := hex
       obtain ⟨T,ht,hmin⟩ := ih U hu hdef
       exact ⟨T,ht.trans hu.le,hmin⟩
 
@@ -200,4 +204,88 @@ theorem atMostTwoLight {M : Type} [DecidableEq M] (q : V → Finset L)
 #print axioms incidence
 #print axioms atMostTwoSingletons
 #print axioms atMostTwoLight
+
+/-- Independence in the genuine graph, not in an augmented graph. -/
+def Independent (adj : V → V → Prop) (s : Finset V) : Prop :=
+  ∀ x ∈ s, ∀ y ∈ s, x ≠ y → ¬ adj x y
+
+theorem independent_mono (adj : V → V → Prop) {s t : Finset V}
+    (ht : Independent adj t) (hst : s ⊆ t) : Independent adj s := by
+  intro x hx y hy hxy
+  exact ht x (hst hx) y (hst hy) hxy
+
+theorem independent_union (adj : V → V → Prop) (sym : Symmetric adj)
+    (s t : Finset V) (hs : Independent adj s) (ht : Independent adj t)
+    (hc : ∀ x ∈ s, ∀ y ∈ t, ¬ adj x y) : Independent adj (s ∪ t) := by
+  intro x hx y hy hxy
+  rcases Finset.mem_union.mp hx with hx | hx <;>
+    rcases Finset.mem_union.mp hy with hy | hy
+  · exact hs x hx y hy hxy
+  · exact hc x hx y hy
+  · intro h
+    exact hc y hy x hx (sym h)
+  · exact ht x hx y hy hxy
+
+/-- Count a pivot itself as a support, as in the original frame. -/
+noncomputable def supports [Fintype L] (adj : V → V → Prop) (p : L ↪ V)
+    (x : V) : Finset L := by
+  classical
+  exact Finset.univ.filter (fun i => x=p i ∨ adj x (p i))
+
+theorem mem_supports [Fintype L] (adj : V → V → Prop) (p : L ↪ V)
+    (x : V) (i : L) : i ∈ supports adj p x ↔ x=p i ∨ adj x (p i) := by
+  classical
+  simp [supports]
+
+/-- Add representatives and all untouched pivots. The hypotheses on R
+    are exactly the remaining list-selection obligation; not proved here. -/
+theorem extendPivots [Fintype L] (adj : V → V → Prop) (sym : Symmetric adj)
+    (p : L ↪ V) (T R : Finset V)
+    (hp : Independent adj (Finset.univ.map p))
+    (ht : Independent adj T) (hr : Independent adj R) (hd : Disjoint T R)
+    (htr : ∀ x ∈ T, ∀ y ∈ R, ¬ adj x y)
+    (hrs : ∀ x ∈ R, supports adj p x ⊆ T.biUnion (supports adj p))
+    (hexcess : (T.biUnion (supports adj p)).card < T.card+R.card) :
+    ∃ S : Finset V, Independent adj S ∧ Fintype.card L < S.card := by
+  classical
+  let U := T.biUnion (supports adj p)
+  let W := T ∪ R
+  let P := (Finset.univ \ U).map p
+  have hw : Independent adj W := independent_union adj sym T R ht hr htr
+  have hws : ∀ x ∈ W, supports adj p x ⊆ U := by
+    intro x hx i hi
+    rcases Finset.mem_union.mp hx with hx | hx
+    · exact Finset.mem_biUnion.mpr ⟨x,hx,hi⟩
+    · exact hrs x hx hi
+  have hps : P ⊆ Finset.univ.map p := by
+    intro x hx
+    obtain ⟨i,hi,he⟩ := Finset.mem_map.mp hx
+    exact Finset.mem_map.mpr ⟨i,Finset.mem_univ _,he⟩
+  have hpi : Independent adj P := independent_mono adj hp hps
+  have hwp : ∀ x ∈ W, ∀ y ∈ P, ¬ adj x y := by
+    intro x hx y hy ha
+    obtain ⟨i,hi,he⟩ := Finset.mem_map.mp hy
+    have hn : i ∉ U := (Finset.mem_sdiff.mp hi).2
+    exact hn (hws x hx ((mem_supports adj p x i).mpr (Or.inr (he ▸ ha))))
+  have hdis : Disjoint W P := by
+    apply Finset.disjoint_left.mpr
+    intro x hx hy
+    obtain ⟨i,hi,he⟩ := Finset.mem_map.mp hy
+    have hn : i ∉ U := (Finset.mem_sdiff.mp hi).2
+    exact hn (hws x hx ((mem_supports adj p x i).mpr (Or.inl he.symm)))
+  have hW : W.card = T.card + R.card := Finset.card_union_of_disjoint hd
+  have hP : P.card = Fintype.card L - U.card := by
+    change ((Finset.univ \ U).map p).card = _
+    rw [Finset.card_map, Finset.card_sdiff_of_subset (Finset.subset_univ U), Finset.card_univ]
+  have hU : U.card ≤ Fintype.card L := by
+    simpa using Finset.card_le_card (Finset.subset_univ U)
+  refine ⟨W ∪ P, independent_union adj sym W P hw hpi hwp,?_⟩
+  rw [Finset.card_union_of_disjoint hdis,hW,hP]
+  change U.card < T.card + R.card at hexcess
+  omega
+
+#print axioms independent_union
+#print axioms mem_supports
+#print axioms extendPivots
+
 end V56

@@ -64,7 +64,7 @@ jobs:
           cp ../v56/HallSelector.lean .
           lake env lean -DwarningAsError=true -o HallSelector.olean HallSelector.lean | tee hall.log
           if grep -q sorryAx hall.log; then exit 1; fi
-          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' hall.log)" -eq 9
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' hall.log)" -eq 12
       - uses: actions/upload-artifact@v4
         if: always()
         with:

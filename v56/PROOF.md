@@ -45,3 +45,7 @@ The remaining cases are unsaturated rows with more demands than their deletion b
 ## 4. Gate
 
 V53's rank bridge and all 3015 scalar leaves passed Lean and fresh replay. V56 extends the graph interface and the balanced rigidity certificates. It does not show existence of budgeted deletions and good representatives simultaneously for every two-support frame at light threshold .047. No global proof at 998 has been obtained; no Comparator or new submission to Tao is justified.
+
+## 5. Formal graph extension interface
+
+The Lean theorem extendPivots uses a finite pivot-label type, an injective pivot map, and the actual adjacency relation. It proves that an independent T and a compatible independent representative set R, disjoint from T and supported only on labels touched by T, can be joined to all untouched pivots. The resulting independent set has more vertices than the original pivot set whenever the touched support union has fewer elements than T+R. This is an actual graph-level conditional theorem, not just a scalar identity. Its representative-set hypothesis is exactly the missing universal extension theorem. It does not assert existence of R without that hypothesis.

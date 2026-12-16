@@ -210,6 +210,100 @@ theorem firstDeletion (adj : V → V → Prop) [DecidableRel adj]
     change I.card<T.card at hdef
     omega
 
+
+/-- A double supported on a full row is complete to the other private row.
+    The proof selects actual non-neighbours and uses pivot exchange. -/
+theorem fullAbsorption (adj : V → V → Prop) [DecidableRel adj]
+    (sym : ∀ ⦃x y : V⦄, adj x y → adj y x) (p : L ↪ V)
+    (hp : V56.Independent adj (Finset.univ.map p))
+    (hmax : ∀ S : Finset V, V56.Independent adj S → S.card≤Fintype.card L)
+    (i j : L) (hij : i≠j) (v : V)
+    (hv : V56.supports adj p v=({i,j}:Finset L))
+    (hrow : 2<(V65.privateVertices adj p i).card)
+    (hcontact : ∀ x, x∉V65.privateVertices adj p i →
+       ((V65.privateVertices adj p i).filter (fun y=>adj x y)).card≤1) :
+    ∀ y∈V65.privateVertices adj p j, adj v y := by
+  classical
+  intro y hy
+  by_contra hn
+  have hcard : ({i,j}:Finset L).card=2 := by simp [hij]
+  have hv2 : (V56.supports adj p v).card=2 := by rw [hv,hcard]
+  have hyS := (V65.mem_private adj p j y).mp hy
+  have hvn : v∉V65.privateVertices adj p i := by
+    intro h
+    have hc := congrArg Finset.card ((V65.mem_private adj p i v).mp h)
+    rw [hv2,Finset.card_singleton] at hc
+    omega
+  have hyn : y∉V65.privateVertices adj p i := by
+    intro h
+    have he := ((V65.mem_private adj p i y).mp h).symm.trans hyS
+    exact hij (by simpa using he)
+  have hvy : v≠y := by
+    intro e
+    have hc := congrArg Finset.card hyS
+    rw [←e,hv2,Finset.card_singleton] at hc
+    omega
+  have hs : ({v,y}:Finset V).card<(V65.privateVertices adj p i).card := by
+    have hc : ({v,y}:Finset V).card=2 := by simp [hvy]
+    omega
+  obtain ⟨x,hx,havoid⟩ := avoidOne adj {v,y} (V65.privateVertices adj p i) hs
+    (fun z hz=>by
+      rcases Finset.mem_insert.mp hz with e|hz
+      · subst z; exact hcontact v hvn
+      · have e := Finset.mem_singleton.mp hz
+        subst z; exact hcontact y hyn)
+  have hxv : x≠v := by intro e; subst x; exact hvn hx
+  have hmissx : x∈V65.missed adj p {v} i := by
+    apply (V65.mem_missed adj p {v} i x).mpr
+    refine ⟨(V65.mem_private adj p i x).mp hx,by simpa using hxv,?_⟩
+    intro z hz
+    have e := Finset.mem_singleton.mp hz
+    subst z
+    exact havoid v (by simp)
+  have hmissy : y∈V65.missed adj p {v} j := by
+    apply (V65.mem_missed adj p {v} j y).mpr
+    refine ⟨hyS,by simpa using Ne.symm hvy,?_⟩
+    intro z hz
+    have e := Finset.mem_singleton.mp hz
+    subst z
+    exact hn
+  have hsup : ∀ z∈({v}:Finset V), V56.supports adj p z⊆({i,j}:Finset L) := by
+    intro z hz
+    have e := Finset.mem_singleton.mp hz
+    subst z
+    rw [hv]
+  have hjoin := V65.twoListsJoined adj sym p hp hmax {v} {i,j} i j (by simp) (by simp)
+    hij (V65.singletonIndependent adj v) hsup (by simp [hij]) x hmissx y hmissy
+  exact havoid y (by simp) (sym hjoin)
+
+/-- Two full rows cannot share a double. -/
+theorem noDoubleFull (adj : V → V → Prop) [DecidableRel adj]
+    (sym : ∀ ⦃x y : V⦄, adj x y → adj y x) (p : L ↪ V)
+    (hp : V56.Independent adj (Finset.univ.map p))
+    (hmax : ∀ S : Finset V, V56.Independent adj S → S.card≤Fintype.card L)
+    (i j : L) (hij : i≠j) (v : V)
+    (hv : V56.supports adj p v=({i,j}:Finset L))
+    (hrowi : 2<(V65.privateVertices adj p i).card)
+    (hrowj : 1<(V65.privateVertices adj p j).card)
+    (hci : ∀ x, x∉V65.privateVertices adj p i →
+       ((V65.privateVertices adj p i).filter (fun y=>adj x y)).card≤1)
+    (hcj : ∀ x, x∉V65.privateVertices adj p j →
+       ((V65.privateVertices adj p j).filter (fun y=>adj x y)).card≤1) : False := by
+  classical
+  have hvn : v∉V65.privateVertices adj p j := by
+    intro h
+    have hc := congrArg Finset.card ((V65.mem_private adj p j v).mp h)
+    rw [hv,Finset.card_singleton] at hc
+    simp [hij] at hc
+  obtain ⟨y,hy,hmiss⟩ := avoidOne adj {v} (V65.privateVertices adj p j)
+    (by simpa using hrowj) (fun x hx=>by
+      have e := Finset.mem_singleton.mp hx
+      subst x
+      exact hcj v hvn)
+  exact hmiss v (by simp) (fullAbsorption adj sym p hp hmax i j hij v hv hrowi hci y hy)
+
+#print axioms fullAbsorption
+#print axioms noDoubleFull
 #print axioms avoidOne
 #print axioms greedyRows
 #print axioms hallRankDrop

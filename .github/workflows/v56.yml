@@ -1,0 +1,73 @@
+name: V56 strict Hall and balanced rank-16 rigidity
+on:
+  push:
+    branches: [v56-hall-selector]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scalar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 v56/balanced_verify.py v56/Balanced16.lean
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Exact certificates and replay
+        working-directory: v56
+        run: |
+          set -o pipefail
+          echo leanprover/lean4:v4.32.0 > lean-toolchain
+          lean -DwarningAsError=true -o Core.olean Core.lean | tee core.log
+          lean -DwarningAsError=true -o Balanced16.olean Balanced16.lean | tee balanced.log
+          if grep -q sorryAx core.log balanced.log; then exit 1; fi
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' balanced.log)" -eq 23
+          LEAN_PATH="$PWD" leanchecker --verbose --fresh Core | tee core-replay.log
+          LEAN_PATH="$PWD" leanchecker --verbose --fresh Balanced16 | tee balanced-replay.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v56-scalar
+          path: |
+            v56/Balanced16.lean
+            v56/*.log
+          if-no-files-found: warn
+  hall:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: 81a5d257c8e410db227a6665ed08f64fea08e997
+          path: mathlib
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Check Hall and graph compression with pinned mathlib
+        working-directory: mathlib
+        run: |
+          set -o pipefail
+          lake exe cache get Mathlib.Combinatorics.Hall.Finite Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Basic
+          cp ../v56/HallSelector.lean .
+          lake env lean -DwarningAsError=true -o HallSelector.olean HallSelector.lean | tee hall.log
+          if grep -q sorryAx hall.log; then exit 1; fi
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' hall.log)" -eq 9
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v56-hall
+          path: mathlib/hall.log
+          if-no-files-found: warn

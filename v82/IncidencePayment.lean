@@ -107,7 +107,7 @@ theorem prefixPayment {I : Type} [DecidableEq I] (A : Finset I)
 /-- Counting pairs touching the eligible owned vertices once is
     stronger than multiplying their count by a per-vertex cap. -/
 theorem touchBound (n q U X m : Int)
-    (hq : 0≤q) (hqn : q≤n) (hnU : n≤U) (hX : 0≤X)
+    (_hq : 0≤q) (hqn : q≤n) (hnU : n≤U) (hX : 0≤X)
     (hm : 2*m≤2*q*(U+X)-q*(q+1)) :
     2*m≤2*n*(U+X)-n*(n+1) := by
   by_cases he : n=q
@@ -173,7 +173,7 @@ theorem selectedFamilies :
     uniformOK 4 (85/1000) (222190/1000000) (351313/1000000) ∧
     uniformOK 10 (44/1000) (325276/1000000) (447049/1000000) ∧
     uniformOK 20 (26/1000) (357218/1000000) (498492/1000000) ∧
-    uniformOK 40 (6/1000) (402599/1000000) (565699/1000000) := by decide
+    uniformOK 40 (6/1000) (402599/1000000) (565699/1000000) := by decide +kernel
 
 #print axioms reserveZero
 #print axioms reserveConcave

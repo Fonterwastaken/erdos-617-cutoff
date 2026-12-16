@@ -123,6 +123,7 @@ theorem doublesMonotone (adj : V → V → Prop) (p : L ↪ V)
   have hv' := Finset.mem_filter.mp hv
   have hcard : (V56.supports adj p v\U).card=2 := hv'.2
   have hc := Finset.card_le_card (Finset.sdiff_subset : V56.supports adj p v\U⊆V56.supports adj p v)
+  have hupper := htwo v
   have he : (V56.supports adj p v).card=2 := by omega
   apply Finset.mem_filter.mpr
   refine ⟨Finset.mem_univ _,?_⟩

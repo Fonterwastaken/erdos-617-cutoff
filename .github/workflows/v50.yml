@@ -20,7 +20,9 @@ jobs:
           path: upstream
           persist-credentials: false
       - name: Exact rational seed cover
-        run: python3 v50/seed_verify.py
+        run: |
+          python3 v50/seed_verify.py
+          python3 v50/seed_verify.py .23 1.23
       - name: Authenticate published 1760 sources
         working-directory: upstream/cutoff-1760
         run: sha256sum -c --quiet SHA256SUMS

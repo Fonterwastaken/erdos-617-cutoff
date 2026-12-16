@@ -1,7 +1,7 @@
 from fractions import Fraction as F
 from math import isqrt
 import sys
-E=F(1,997); B=1+E; S=10**9
+E=F(1,997); C0=F(sys.argv[2] if len(sys.argv)>2 else 1); B=C0+E; S=10**9
 def root(x):
  y=x*S*S;n=isqrt(y.numerator//y.denominator)
  z=F(n+int(F(n*n,S*S)<x),S)
@@ -37,7 +37,7 @@ def envelope(box,j):
   a=ds[i];x0,o,c=p[i];x=min(x0,E+root(a*dhi));theta=o/A+x/ZZ
   C+=min(c*a,theta*(max(dhi,c*(1-dlo))*a+E*(1+o+E)))
   beta=max(beta,o+x)
- b=1-D[0]-Y[0]-(dlo if j==2 else 0)
+ b=C0-D[0]-Y[0]-(dlo if j==2 else 0)
  x0,o,c=p[2];x=min(x0,E+root(ds[2]*dhi));theta=o/A+x/ZZ
  C+=min(c*b,theta*max(dhi,c*(1-dlo))*b+(1+o+E)*b*(E/A+(E+root(E*E+dhi*E/4))/ZZ))
  beta=max(beta,o+x)
@@ -70,5 +70,6 @@ def check(seed,j):
 if __name__=='__main__':
  seed=F(sys.argv[1] if len(sys.argv)>1 else '.24')
  results=[check(seed,j) for j in range(3)]
- if seed==F('.24'):assert [x[0] for x in results]==[94,10,5]
+ if seed==F('.24') and C0==1:assert [x[0] for x in results]==[94,10,5]
+ if seed==F('.23') and C0==F('1.23'):assert [x[0] for x in results]==[473,9,4]
  print('PASS adaptive rational cover',sum(x[0] for x in results))

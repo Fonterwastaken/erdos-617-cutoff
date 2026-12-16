@@ -35,3 +35,15 @@ The new theorem does not show that every residual graph obeys V46's heavy budget
 ## V51/V52 gate
 
 The workflow checks the unmodified upstream arithmetic and the new exact cover. It also offers a separately labelled baseline rebuild of the published 1760 statement and fresh leanchecker replay. This verifies 1760 only, not a 998 theorem. No candidate unconditional statement at 998 exists to compare or submit. Do not send a new global record claim to Tao.
+
+## V50B.2: extend the seed to all critical colours
+
+The same proof and checker work with total deficit bound C0 in place of 1, total owned bound B=C0+E, and rest-sender budget C0-D1-D2 (minus d when the receiver is a rest row). No other estimate used D<=r. For C0=1.23 and seed=.23 the rational cover has 473,9,4 accepted leaves, respectively; the smallest positive margin is 2.2798213e-7. Thus any two-support frame with total normalized deficit <=1.23 must have its three largest deficits sum to >.23.
+
+Fix a foreign full component anchor in a critical partial colouring as in V47B. Let S3 be the sum of its three largest integer private deficits. There are at most 3+D-1-S3 positive-deficit labels; therefore f>=r-D+S3-2. With b=floor(.23(r-1))-1, the new concentration bound gives f>=r+b-D whenever D-1<=1.23(r-1). Otherwise D>r+.23(r-1)>r+b, so the same inequality is automatic. This is now a bound for every foreign colour, not merely a low-D frame.
+
+Retain V49B's minimum budget d0=floor(.315(r-1))+1 for good critical residues, and promotion from V47B for nongood colours (f<=2). Summing over the foreign colours of a fixed full component gives
+ (g-1)*(r+b-2-d0)>=(b-2)*(r-1)-1.
+For r=998, b=228 and d0=315, hence 909(g-1)>=225321 and g>=249. The total number of full components over all good colours is at least b(r-1)-1-2(r-g)+c_i>=225818, with c_i>=1. These count deductions are conditional on the inherited critical-pruning and routing graph lemmas, not an unconditional cutoff. They improve the V49B 138 and 107950 bounds.
+
+The all-colour result still does not force any individual foreign colour to have at least 706 components, the convenient anchor-pair threshold from V48. No exhaustive terminal selector at 998 follows.

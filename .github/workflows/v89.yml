@@ -1,0 +1,62 @@
+name: V89 high rank attachments
+on:
+  push:
+    branches: [v89-high-rank-attachments]
+    paths: ['v89/**', '.github/workflows/v89.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: 81a5d257c8e410db227a6665ed08f64fea08e997
+          path: mathlib
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Check graph exchange and routing obstruction
+        working-directory: mathlib
+        run: |
+          set -o pipefail
+          python3 ../v77/degree_diagnostic.py | tee ../v77-degree.log
+          python3 ../v81/diagnostic.py | tee ../v81-diagnostic.log
+          python3 ../v82/receiver.py | tee ../v82-receiver.log
+          python3 ../v83/occupancy.py | tee ../v83-occupancy.log
+          python3 ../v84/group_quantiles.py | tee ../v84-quantiles.log
+          python3 ../v85/cheap_hall.py | tee ../v85-cheap.log
+          python3 ../v86/weighted_receiver.py | tee ../v86-receiver.log
+          python3 ../v87/anchor_bound.py | tee ../v87-anchor.log
+          python3 ../v88/stability_cover.py | tee ../v88-stability.log
+          lake exe cache get Mathlib.Combinatorics.Hall.Finite Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Data.Finset.Prod Mathlib.Data.Fintype.Option Mathlib.Tactic.Ring Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.FieldSimp
+          { printf 'import Mathlib.Tactic.FieldSimp\nimport Mathlib.Tactic.Positivity\nimport Mathlib.Tactic.Ring\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Data.Finset.Prod\nimport Mathlib.Data.Fintype.Option\n'; cat ../v56/HallSelector.lean; tail -n +4 ../v57/BlockAugment.lean; tail -n +3 ../v59/Component.lean; tail -n +3 ../v64/RoutingObstruction.lean; tail -n +3 ../v65/GraphExchange.lean; tail -n +2 ../v66/TightDeletion.lean; tail -n +2 ../v67/CutExchange.lean; tail -n +2 ../v68/RankTwo.lean; tail -n +2 ../v69/TransversalCuts.lean; tail -n +2 ../v71/CoreReduction.lean; tail -n +2 ../v72/HallDeletion.lean; tail -n +2 ../v73/ColourIncidence.lean; tail -n +2 ../v74/JointColourCapacity.lean; tail -n +2 ../v75/MinimalRow.lean; tail -n +2 ../v76/ReplacementChains.lean; tail -n +2 ../v77/MinimumDegree.lean; tail -n +2 ../v78/WeightedExchange.lean; tail -n +2 ../v81/RankTwoWeight.lean; tail -n +2 ../v82/IncidencePayment.lean; tail -n +2 ../v83/DeletionOccupancy.lean; tail -n +2 ../v83/DegreeBand.lean; tail -n +2 ../v84/JointGroup.lean; tail -n +2 ../v84/WeightedHall.lean; tail -n +2 ../v85/AnchorHall.lean; tail -n +2 ../v86/WeightedReceiver.lean; tail -n +2 ../v87/JointAnchor.lean; tail -n +2 ../v88/GlobalStability.lean; tail -n +2 ../v89/HighRank.lean; } > GraphCombined.lean
+          lean -DwarningAsError=true --version
+          lake env lean -DwarningAsError=true -o GraphCombined.olean GraphCombined.lean | tee graph.log
+          if grep -q sorryAx graph.log; then exit 1; fi
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' graph.log)" -eq 241
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v89-kernel
+          path: |
+            mathlib/graph.log
+            v77-degree.log
+            v81-diagnostic.log
+            v82-receiver.log
+            v83-occupancy.log
+            v84-quantiles.log
+            v85-cheap.log
+            v86-receiver.log
+            v87-anchor.log
+            v88-stability.log
+          if-no-files-found: warn

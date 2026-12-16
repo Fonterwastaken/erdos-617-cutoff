@@ -67,13 +67,15 @@ theorem reserveFactor (s c C tau beta : Rat) (hb : 0<beta) (hc : 0<c) (hcap : c�
     (123:Rat)/20*c<s := by
   have hdiff : 0 < 2*tau*beta-2*c-(123:Rat)/20*sq beta := by linarith
   have hpos := mul_pos hc hdiff
+  have heq : 2*tau*(c/beta)-2*sq (c/beta)-(123:Rat)/20*c =
+      c*(2*tau*beta-2*c-(123:Rat)/20*sq beta)/sq beta := by
+    unfold sq
+    field_simp [ne_of_gt hb] <;> ring
   have he : 0 < 2*tau*(c/beta)-2*sq (c/beta)-(123:Rat)/20*c := by
-    apply (mul_pos_iff_of_pos_right (show 0<beta*beta by positivity)).mp
-    unfold sq at *
-    field_simp
-    nlinarith
+    rw [heq]
+    exact div_pos hpos (mul_pos hb hb)
   linarith
-theorem sumBudget (M S e t : Rat) (he : 0<e)
+theorem sumBudget (M S e t : Rat)
     (hS : S=M+e*t) (hp : (123:Rat)/20*M≤S) :
     103*M≤20*e*t := by linarith
 theorem integerSlack (M t R n : Nat)

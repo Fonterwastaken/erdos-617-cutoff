@@ -9,7 +9,12 @@ def raised (b : L → Nat) (p : L) (i : L) : Nat := b i + if i=p then 1 else 0
 theorem raisedSum (b : L → Nat) (p : L) :
     (∑ i : L, raised b p i) = (∑ i : L, b i)+1 := by
   classical
-  simp [raised, Finset.sum_add_distrib]
+  have he : (∑ i : L, if i=p then (1:Nat) else 0) = 1 := by
+    calc
+      _ = (if p=p then (1:Nat) else 0) := Finset.sum_eq_single p
+        (by intro i hi hne; simp [hne]) (by simp)
+      _ = 1 := by simp
+  simp only [raised, Finset.sum_add_distrib, he]
 
 /-- An inclusion-minimal positive support core has an exactly saturated
     orientation, with just one extra slot at any prescribed label. -/
@@ -33,9 +38,13 @@ theorem saturatedAllocation (b : L → Nat) (p : L) (q : D → Finset L)
       omega
   obtain ⟨f,hinj,hm⟩ := V56.capacityAllocation (raised b p) q cap
   have hcard : Fintype.card (Σ i, Fin (raised b p i)) = Fintype.card D := by
-    rw [Fintype.card_sigma]
-    simp only [Fintype.card_fin]
-    rw [raisedSum, htotal]
+    have hs : V56.slots (raised b p) (Finset.univ : Finset L) = Finset.univ := by
+      ext x
+      rcases x with ⟨i,k⟩
+      simp [V56.slots]
+    have hc := V56.slots_card (raised b p) (Finset.univ : Finset L)
+    rw [hs, Finset.card_univ, raisedSum, ← htotal] at hc
+    exact hc
   have hsurj : Function.Surjective f := by
     by_contra hn
     have hh := Fintype.card_lt_of_injective_not_surjective f hinj hn

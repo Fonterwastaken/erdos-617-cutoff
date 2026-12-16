@@ -89,7 +89,7 @@ theorem dummyCut (b : L → Nat) (q : D → Finset L) (k : Nat)
         have hs := (Finset.mem_filter.mp hx).2
         exact False.elim (hnone (hs (by simp [choices])))
       · intro hx
-        exact False.elim (by simpa using hx)
+        simp at hx
     rw [hz,Finset.card_empty] at hI
     omega
   let J := (Finset.univ : Finset L).filter (fun j => some j ∈ I)

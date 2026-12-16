@@ -29,3 +29,13 @@ for r in range(999,5000):
 # such edge must be omitted by one of its endpoints, l<=3.
 for l in range(4,10000): assert comb(l,2)>l
 print("PASS: uniform polynomial bounds, matching inequalities, both heavy cases")
+
+# Direct extension across up to six light rows represented by the selected set.
+z=F(998);L=z/7-18
+assert L*L>15*z and 2*z/49-F(36,7)>15
+for r in (999,1000,1900,10**6):
+    z=F(r-1);L=z/7-18
+    assert L>0 and L*L>15*z
+    for s in range(2,7):
+        assert z/(s+1)-F(s*s,2)>=L and z-3*s>=L
+print("PASS: direct simultaneous extension, K<=5, unit-deficit light rows")

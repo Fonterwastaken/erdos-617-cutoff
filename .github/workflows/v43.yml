@@ -21,4 +21,4 @@ jobs:
           set -o pipefail
           lean +leanprover/lean4:v4.32.0 -DwarningAsError=true v43/MatchingScalar.lean | tee matching.log
           if grep -q sorryAx matching.log; then exit 1; fi
-          test "$(grep -c 'depends on axioms:' matching.log)" -eq 9
+          test "$(grep -c 'depends on axioms:' matching.log)" -eq 12

@@ -231,7 +231,7 @@ theorem independent_mono (adj : V → V → Prop) {s t : Finset V}
   intro x hx y hy hxy
   exact ht x (hst hx) y (hst hy) hxy
 
-theorem independent_union (adj : V → V → Prop) (sym : Symmetric adj)
+theorem independent_union (adj : V → V → Prop) (sym : ∀ ⦃x y : V⦄, adj x y → adj y x)
     (s t : Finset V) (hs : Independent adj s) (ht : Independent adj t)
     (hc : ∀ x ∈ s, ∀ y ∈ t, ¬ adj x y) : Independent adj (s ∪ t) := by
   intro x hx y hy hxy
@@ -256,7 +256,7 @@ theorem mem_supports [Fintype L] (adj : V → V → Prop) (p : L ↪ V)
 
 /-- Add representatives and all untouched pivots. The hypotheses on R
     are exactly the remaining list-selection obligation; not proved here. -/
-theorem extendPivots [Fintype L] (adj : V → V → Prop) (sym : Symmetric adj)
+theorem extendPivots [Fintype L] (adj : V → V → Prop) (sym : ∀ ⦃x y : V⦄, adj x y → adj y x)
     (p : L ↪ V) (T R : Finset V)
     (hp : Independent adj (Finset.univ.map p))
     (ht : Independent adj T) (hr : Independent adj R) (hd : Disjoint T R)
@@ -304,5 +304,20 @@ theorem extendPivots [Fintype L] (adj : V → V → Prop) (sym : Symmetric adj)
 #print axioms independent_union
 #print axioms mem_supports
 #print axioms extendPivots
+
+
+/-- Failure of a restricted (e.g. low-miss) assignment exposes a Hall cut. -/
+theorem capacityObstruction [Fintype D] (b : L → Nat) (q : D → Finset L)
+    (h : ¬ ∃ f : D → (Σ i, Fin (b i)), Function.Injective f ∧ ∀ x, (f x).1 ∈ q x) :
+    ∃ I : Finset L, (∑ i ∈ I, b i) <
+      ((Finset.univ : Finset D).filter (fun x => q x ⊆ I)).card := by
+  classical
+  by_contra hn
+  apply h
+  apply capacityAllocation b q
+  intro I
+  exact Nat.le_of_not_gt (fun hc => hn ⟨I,hc⟩)
+
+#print axioms capacityObstruction
 
 end V56

@@ -21,4 +21,14 @@ theorem crude998 : (46:Nat)^2+46*45/2=3151 ∧ 3151>726 := by decide +kernel
 #print axioms cross998
 #print axioms missed998
 #print axioms crude998
+/-- Strict unrestricted Hall capacity does not imply restricted cheap capacity.
+The following numbers are a support/cost profile, not a graph realization. -/
+theorem cheapCut998 :
+    (47:Nat)<46+46 ∧ 46<47 ∧ 20≤46 ∧ 46<100 ∧
+    (20-1)*(100-1)≤(46-1)*(46-1)+1 ∧
+    997≤47*20+47*47/4 := by decide +kernel
+theorem forcedBoundary (B D F : Nat) (hD : D<B) (hF : B<D+F) :
+    B-D+1≤F ∧ 2≤F := by omega
+#print axioms cheapCut998
+#print axioms forcedBoundary
 end V56

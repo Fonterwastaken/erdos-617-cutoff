@@ -27,6 +27,7 @@ jobs:
           lean -DwarningAsError=true -o Core.olean Core.lean | tee core.log
           lean -DwarningAsError=true -o Balanced16.olean Balanced16.lean | tee balanced.log
           if grep -q sorryAx core.log balanced.log; then exit 1; fi
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' core.log)" -eq 9
           test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' balanced.log)" -eq 23
           LEAN_PATH="$PWD" leanchecker --verbose --fresh Core | tee core-replay.log
           LEAN_PATH="$PWD" leanchecker --verbose --fresh Balanced16 | tee balanced-replay.log
@@ -64,7 +65,7 @@ jobs:
           cp ../v56/HallSelector.lean .
           lake env lean -DwarningAsError=true -o HallSelector.olean HallSelector.lean | tee hall.log
           if grep -q sorryAx hall.log; then exit 1; fi
-          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' hall.log)" -eq 12
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' hall.log)" -eq 13
       - uses: actions/upload-artifact@v4
         if: always()
         with:

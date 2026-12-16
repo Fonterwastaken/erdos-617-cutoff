@@ -49,3 +49,13 @@ V53's rank bridge and all 3015 scalar leaves passed Lean and fresh replay. V56 e
 ## 5. Formal graph extension interface
 
 The Lean theorem extendPivots uses a finite pivot-label type, an injective pivot map, and the actual adjacency relation. It proves that an independent T and a compatible independent representative set R, disjoint from T and supported only on labels touched by T, can be joined to all untouched pivots. The resulting independent set has more vertices than the original pivot set whenever the touched support union has fewer elements than T+R. This is an actual graph-level conditional theorem, not just a scalar identity. Its representative-set hypothesis is exactly the missing universal extension theorem. It does not assert existence of R without that hypothesis.
+
+## 6. The precise cheap-allocation obstruction
+
+Let x be a proposed upper bound for missing neighbours of an owned light-light double in its assigned private clique. Suppose each internal light-light double has at least one eligible support (miss count <=x). Restrict its slot set to eligible supports. The capacity theorem applied to these smaller sets gives an exact iff: failure occurs iff a nonempty label subset I contains more forced-or-internal doubles than its total slot capacity B_I. Indeed every internal double is counted, and an external-support double is counted precisely when its other support is not eligible. Write F_I for this last boundary count; failure means
+  D_I+F_I>B_I.
+By strict unrestricted Hall, D_I<B_I, hence F_I>=B_I-D_I+1>=2. Thus a proof of cheap allocation must exploit actual geometry across this boundary; strict Hall alone is insufficient.
+
+For a concrete numerical diagnostic at r=998, take two light labels each with deficit 46, and 47 doubles supported on both. Give each double miss costs 20 and 100 at the two supports, respectively. All unrestricted subset capacities are strict: for the pair 47<92 and for a singleton 0<46. The shifted pair inequality is satisfied since 19*99=1881<=2026. Yet with cost cap 46 every double is forced to the first label, overloading it by one. The crude missing-pair quota for an overfull first row does not exclude it either: 47*20+floor(47^2/4)=1492>=997. This is ONLY a numerical support/cost profile, not a realization satisfying the full graph hypotheses. It is a counterexample to the logical implication from the listed numeric conditions to cheap assignment. It explains why one cannot combine V56 capacity and V53 min-miss bounds without a new argument.
+
+The Lean capacityObstruction theorem is the formal contrapositive of Hall's capacity implication. The small Core theorem forcedBoundary certifies the strict-slack deduction. No unconditional selector or uniform cutoff is asserted.

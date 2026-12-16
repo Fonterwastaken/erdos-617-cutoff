@@ -14,7 +14,7 @@ theorem freePair (a b : Bool) :
 theorem baseTwo (a b : Bool) :
     2+selected a+selected (!b)≤2 ↔ a=false ∧ b=true := by
   cases a <;> cases b <;> decide
-theorem objective (n h D degreeSum : Nat) (hs : h≤n) (hd : degreeSum=n-h+D) :
+theorem objective (n h D degreeSum : Nat) (hd : degreeSum=n-h+D) :
     degreeSum-(n-h)=D := by omega
 #print axioms packBound
 #print axioms anchorThreshold

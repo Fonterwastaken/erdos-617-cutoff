@@ -1,0 +1,44 @@
+name: V75 exact public schedule diagnostic
+on:
+  push:
+    branches: [v75-exact-schedule-audit]
+    paths: ['v75/**', '.github/workflows/v75.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Robby955/erdos-617-fixed-cases
+          ref: 31bd462ca22b15e667c15d7122829d04672c424b
+          path: upstream
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Replay literal schedule and test the original arithmetic
+        run: |
+          set -o pipefail
+          export ELAN_TOOLCHAIN=leanprover/lean4:v4.32.0
+          python3 upstream/cutoff-1760/check_schedule.py
+          cd upstream/cutoff-1760/proof
+          export LEAN_PATH="$PWD"
+          lean -o LowNewArithmetic.olean LowNewArithmetic.lean
+          lean -o LowNewChain.olean LowNewChain.lean
+          lean -o LowTry1760Plan.olean LowTry1760Plan.lean
+          cp ../../../v75/ScheduleAudit.lean .
+          lean --run ScheduleAudit.lean | tee ../../../v75-audit.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v75-schedule-audit
+          path: v75-audit.log

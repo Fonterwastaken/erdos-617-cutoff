@@ -63,3 +63,14 @@ In a minimal bounded-double core of rank h>=18, B<=R and all deficits >=1, we ha
 Thus the two original private cliques align oppositely and all but at most two doubles of this near-tight pair can be assigned with at most 14 private misses and no missing pairs among the nonexception doubles in each assigned group. Indeed m_i+c_i<=2t+R*s/(n_min-t)<15. This applies to mixed/heavy pairs as well as light pairs, subject to the stated private-size and slack hypotheses. The original concentration/rank theorem is not needed if one assumes the explicit rank h>=18.
 
 This is not yet a universal cheap orientation: pair slack can exceed five, a private clique can be smaller than r/2, and locally aligned orientations may collectively overfill rows. Those cases and the global coloring-to-frame proof still require closure.
+
+## 5. Joint cut expansion for every missing pair of a rank-two block
+
+Take a full support block X=X_{i,j} of a smallest-rank frame. Write |X|=2r-s and use the complement H and slack delta above. For every H-edge uv, the pair {u,v} is support-tight by V65 (two independent vertices have at least two support labels and both lie in {i,j}). It dominates X, again by V65. V66 therefore forces at least s+1 distinct outside neighbors of {u,v}. For an exterior vertex w let S_w=N_G(w) intersect X, let a_u be the number of exterior neighbors of u, and let A_ext=sum_(u in X) a_u. Counting all H-edges touched by each S_w gives exactly
+    (s+1)e(H) <= sum_(w outside X) (sum_(u in S_w)d_H(u)-e(H[S_w]))
+               = R*A_ext - sum_(u in X) delta_u*a_u - sum_(w outside X)e(H[S_w]).
+Using the original quota yields the new coupled inequality
+    R*A_ext >= R(s+1)(r-s) + sum_u delta_u*a_u + sum_w e(H[S_w]).
+Unlike summing external degree lower bounds, this deducts repeated contacts on both endpoints of a missing pair. It strengthens V67 section 3 from missing pairs of doubles alone to all missing pairs in the full block. It can be paired with the near-balanced clique cover to track the overlap of exterior contacts into its two sides.
+
+This is a finite double-counting proof. No upper bound on the right-side penalty or on all crossing degrees has yet been obtained that forces a contradiction for every possible minimal core. The inequality is not a cutoff certificate.

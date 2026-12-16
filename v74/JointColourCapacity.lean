@@ -151,7 +151,9 @@ theorem weightedSquare (s n p M S : Int)
     have ha := mul_nonneg (sq_nonneg S) (show 0≤s*(p+n)-n*n by omega)
     have hb := sq_nonneg (S*n-M*s)
     have hc : 0≤s*(S*S*(p+n)+M*M*s-2*S*M*n) := by nlinarith
-    exact (nonneg_of_mul_nonneg_right hc hpos)
+    by_contra hnneg
+    have hneg := mul_neg_of_pos_of_neg hpos (show S*S*(p+n)+M*M*s-2*S*M*n<0 by omega)
+    omega
 
 #print axioms colourCap
 #print axioms commonMissRank

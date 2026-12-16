@@ -60,14 +60,14 @@ theorem weightedDeletion (adj : V→V→Prop) [DecidableRel adj]
     (hsmall : ((Finset.univ : Finset V).filter (fun x=>adj (p i) x)).card<r)
     (Z : Finset V) (hz : ∀ x∈Z,adj (p i) x)
     (hfee : ∀ x∈Z,1≤(V56.supports adj p x).card-1)
-    (hbudget : (∑ x : V,(V56.supports adj p x).card-1)≤r+Z.card) :
+    (hbudget : (∑ x : V,((V56.supports adj p x).card-1))≤r+Z.card) :
     ∃ X : Finset V,
       X⊆V66.residual adj {p i} ∧
       (V66.active ({i}:Finset L)).map p⊆X ∧
       X.card=(Fintype.card L-1)*r+1 ∧
       (∀ S : Finset V,S⊆X→V56.Independent adj S→S.card≤Fintype.card L-1) ∧
       (∀ x∈X,1≤(V56.supports adj p x\{i}).card) ∧
-      (∑ x∈X,(V56.supports adj p x\{i}).card-1)≤r := by
+      (∑ x∈X,((V56.supports adj p x\{i}).card-1))≤r := by
   classical
   let T : Finset V := {p i}
   let U : Finset L := {i}
@@ -91,6 +91,7 @@ theorem weightedDeletion (adj : V→V→Prop) [DecidableRel adj]
     have hh := Finset.card_union_le T N
     have hTc : T.card=1 := by simp [T]
     change N.card<r at hsmall
+    change (T∪N).card≤r
     omega
   have hQ : Q=(Finset.univ : Finset V)\C := by
     ext x
@@ -102,7 +103,8 @@ theorem weightedDeletion (adj : V→V→Prop) [DecidableRel adj]
     omega
   have hL : 1≤Fintype.card L := by
     have h : 0<(Finset.univ : Finset L).card := Finset.card_pos.mpr ⟨i,Finset.mem_univ _⟩
-    simpa using h
+    have hh : 0<Fintype.card L := by simpa using h
+    omega
   have hQc : (Fintype.card L-1)*r+1≤Q.card :=
     V66.sizeAfterDeletion (Fintype.card L) r 1 (Fintype.card V) C.card Q.card hsize hL
       (by simpa using hc) hsum
@@ -137,7 +139,7 @@ theorem weightedDeletion (adj : V→V→Prop) [DecidableRel adj]
   · intro x hx
     have h := V66.survivingSupport adj sym p hp hmax T U hT hts (by simp [T,U]) x (hX hx)
     exact Finset.card_pos.mpr h
-  · change (∑ x∈X,(V56.supports adj p x\U).card-1)≤r
+  · change (∑ x∈X,((V56.supports adj p x\U).card-1))≤r
     omega
 
 /-- Scalar form of the stronger swap inequality. The new excess after
@@ -156,7 +158,8 @@ theorem occupancyCount (A O : Finset V) (I : Finset L) (Y : L→Finset V)
     (∑ i∈I,(Y i).card)+O.card≤A.card := by
   have h := V81.disjointWeightBudget I (A\O) Y (fun _=>1) (fun i=>(Y i).card)
     hsub hdis (by intro i _;simp)
-  simp only [Finset.sum_const,nsmul_eq_mul,Nat.mul_one] at h
+  have hones : (∑ _x∈A\O,(1:Nat))=(A\O).card := by simp
+  rw [hones] at h
   have he := Finset.card_sdiff_of_subset hO
   have hl := Finset.card_le_card hO
   omega

@@ -56,9 +56,9 @@ theorem actualMissingMass [Fintype K] (paint : V→V→K) (own : K)
       have hh := V73.missingCard paint C own x
       rw [hK,hc] at hh
       omega)
-  rw [Finset.sum_add_distrib] at hsum
-  simp only [Finset.sum_const, nsmul_eq_mul, Nat.mul_one] at hsum
-  rw [hT] at hsum
+  have hones : (∑ _x∈T,(1:Nat))=h := by simp [hT]
+  rw [Finset.sum_add_distrib,hones] at hsum
+  rw [hc] at hdg
   omega
 
 /-- Monotonicity of the joint moment for the exterior independent set,

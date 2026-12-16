@@ -2,7 +2,7 @@ name: V77 rank20 exact certificate
 on:
   push:
     branches: [v77-minimum-degree-pivots]
-    paths: ['v77/Rank20Certificate.lean', '.github/workflows/v77-cert.yml']
+    paths: ['v77/Rank20Certificate.lean', 'v77/exchange_cover.py', '.github/workflows/v77-cert.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,6 +29,7 @@ jobs:
         working-directory: mathlib
         run: |
           set -o pipefail
+          python3 ../v77/exchange_cover.py | tee ../v77-exchange.log
           lake exe cache get Mathlib.Tactic.IntervalCases Mathlib.Tactic.Linarith Mathlib.Tactic.Ring
           cp ../v77/Rank20Certificate.lean .
           lake env lean -DwarningAsError=true -o Rank20Certificate.olean Rank20Certificate.lean | tee rank20.log
@@ -38,5 +39,7 @@ jobs:
         if: always()
         with:
           name: rank20-kernel
-          path: mathlib/rank20.log
+          path: |
+            mathlib/rank20.log
+            v77-exchange.log
           if-no-files-found: warn

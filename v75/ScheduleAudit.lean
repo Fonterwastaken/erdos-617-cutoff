@@ -32,7 +32,7 @@ def inspect (R : Nat) : IO Unit := do
         IO.println s!"FAILROW {offset+i} block={block} rank={v.n} index={i} rowOK={p} fixed={q}"
       u := u+v.m
       i := i+1
-    let base := rows.head!
+    let some base := rows.head? | throw (IO.userError "empty schedule block")
     let good := scheduleOK R prev tail base 0 0 rows
     if good then blockPass := blockPass+1
     IO.println s!"BLOCK {block} rank={base.n} price={base.a} row={a}/{i} fixed={b}/{i} both={c}/{i} pass={good}"

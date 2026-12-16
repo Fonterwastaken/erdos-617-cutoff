@@ -310,6 +310,29 @@ theorem reuseBudget {L E : Type} [DecidableEq L] [DecidableEq E]
   rw [he]
   exact V56.sumNatMono P _ c hcap
 
+
+/-- The extra common-absence mass is exactly repeated foreign labels
+    among the two contact stars. -/
+theorem starRepeat {I : Type} [DecidableEq I] (J A B : Finset I)
+    (x y : Nat) (ha : A⊆J) (hb : B⊆J)
+    (hx : A.card≤x) (hy : B.card≤y) :
+    (J\(A∪B)).card+x+y=J.card+(x+y-(A∪B).card) := by
+  have hsub := Finset.union_subset ha hb
+  have hcard := Finset.card_le_card hsub
+  have hu := Finset.card_union_le A B
+  rw [Finset.card_sdiff_of_subset hsub]
+  omega
+
+/-- Strengthen V57's parallel-group budget by the actual matching waste
+    and repeated foreign labels. All quantities are integer counts. -/
+theorem parallelColourBudget (E m delta waste repeat M S K : Int)
+    (hcommon : M=delta+2*m+repeat)
+    (hslack : S=K-E-waste)
+    (hmissing : M-S≤m) :
+    E+m+delta+waste+repeat≤K := by omega
+
+#print axioms starRepeat
+#print axioms parallelColourBudget
 #print axioms sharedAnchorClique
 #print axioms reuseBudget
 #print axioms triangleForce

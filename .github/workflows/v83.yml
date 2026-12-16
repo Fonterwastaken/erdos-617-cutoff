@@ -2,7 +2,7 @@ name: V83 deletion and occupancy
 on:
   push:
     branches: [v83-deletion-occupancy]
-    paths: ['v83/**', '.github/workflows/v83.yml']
+    paths: ['v83/**', 'v82/IncidencePayment.lean', '.github/workflows/v83.yml']
   workflow_dispatch:
 permissions:
   contents: read

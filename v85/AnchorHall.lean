@@ -34,7 +34,9 @@ theorem anchorAlternative (adj : V→V→Prop)
     let X := (Finset.univ : Finset V)\A
     let J := (Finset.univ : Finset L)\{i}
     let P := J.map p
-    have hL : 0<Fintype.card L := Fintype.card_pos_iff.mpr ⟨i⟩
+    have hL : 0<Fintype.card L := by
+      have hh : 0<(Finset.univ : Finset L).card := Finset.card_pos.mpr ⟨i,Finset.mem_univ _⟩
+      simpa using hh
     have hJ : J.card=Fintype.card L-1 := by
       change ((Finset.univ : Finset L)\{i}).card=_
       rw [Finset.card_sdiff_of_subset (Finset.subset_univ _),Finset.card_univ,Finset.card_singleton]
@@ -75,7 +77,7 @@ theorem anchorAlternative (adj : V→V→Prop)
         have hj' : j∈V56.supports adj p x∩J := Finset.mem_inter.mpr
           ⟨(V56.mem_supports adj p x j).mpr (Or.inl hjx),hj⟩
         rw [hn'] at hj'
-        exact (by simpa using hj')
+        simp at hj'
       have hcross : ∀ u∈P,∀ v∈({x}:Finset V),¬adj u v := by
         intro u hu v hv hav
         have hve := Finset.mem_singleton.mp hv
@@ -141,9 +143,9 @@ theorem weightedLightCapacity (D B l cheap exceptional F q : Nat)
     (hfee : exceptional*(q-1)≤F) :
     (D+l)*(q-1)≤B*(q-1)+F := by
   have hh := Nat.mul_le_mul_right (q-1) hc
-  rw [hD,Nat.add_mul,Nat.add_mul] 
-  rw [Nat.add_mul] at hh
-  omega
+  calc
+    (D+l)*(q-1) = (cheap+l)*(q-1)+exceptional*(q-1) := by rw [hD];ring
+    _ ≤ B*(q-1)+F := Nat.add_le_add hh hfee
 
 /-- Every proper light set requires boundary vertices, after paying
     for the high-support exceptions with their weighted excess. -/

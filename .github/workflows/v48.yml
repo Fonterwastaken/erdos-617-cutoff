@@ -1,0 +1,24 @@
+name: V48 exact anchor optimization and packing
+on:
+  push:
+    branches: [v48-anchor-cut]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 v48/anchor_opt.py
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Kernel check arithmetic and Boolean equivalences
+        run: |
+          set -o pipefail
+          lean +leanprover/lean4:v4.32.0 -DwarningAsError=true v48/AnchorScalar.lean | tee anchor.log
+          if grep -q sorryAx anchor.log; then exit 1; fi
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' anchor.log)" -eq 7

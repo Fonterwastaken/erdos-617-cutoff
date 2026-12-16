@@ -86,3 +86,7 @@ One may also combine this with V58's inherited all-light inequality 103*M_J<=20*
 ## 5. Remaining terminal obligation
 
 The unchanged 1760 strategy is blocked both by arithmetic and by coverage. The new row inequality excludes some support-count configurations using V74 and minimality rather than simply retuning public parameters. No proof yet forces a violation of the strengthened count system in every minimal core. The graph-to-Turan steps of section 3 are written mathematics, not an end-to-end Lean proof. There is no unconditional cutoff 998 or Comparator certificate. No new record claim or submission to Tao is justified.
+
+## Lean audit
+
+The corrected run [49888411442](https://github.com/Fonterwastaken/erdos-617-cutoff/actions/runs/49888411442) at c5e2e935eb8faf516849edd99842e60918de925f passed 113 combined declarations (six V75), without sorryAx. The initial V75 row run failed only on the explicit missing-mass sum conversion; replacing it with a natural-number cardinality identity fixed the issue. The graph domination, missing-colour mass, scalar joint moment, tangent, light-cost contradiction and fixed-998 deficit-one band are kernel checked. The arbitrary r-set reduction under minimum rank and the application of actual per-colour Turan bounds to the summed moment are written, not fully integrated Lean graph theorems. Neither the 113-declaration audit nor the separate schedule diagnostic proves FrameExclusion(998).

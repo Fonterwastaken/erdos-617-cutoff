@@ -175,6 +175,41 @@ theorem selectedFamilies :
     uniformOK 20 (26/1000) (357218/1000000) (498492/1000000) ∧
     uniformOK 40 (6/1000) (402599/1000000) (565699/1000000) := by decide +kernel
 
+
+/-- A rank-dependent miss bound and quota-derived ownership cap
+    give a LINEAR low-budget exclusion for arbitrary supports. -/
+theorem linearLowBudget (e t X U : Rat)
+    (he : e≤1/997) (ht : t≤499/10000)
+    (hX : 0≤X) (hU0 : 0≤U)
+    (hXsq : X*X≤(499/10000:Rat)^2+4*t)
+    (hU : (1-8991/20000-(499/10000:Rat)/2)*U≤499/10000-t) :
+    3*U+2*X+2*(499/10000:Rat)+e<1 := by
+  let c : Rat := 499/10000
+  let L : Rat := 8991/20000
+  have hc : t≤c := ht
+  change X*X≤c*c+4*t at hXsq
+  change (1-L-c/2)*U≤c-t at hU
+  have hLpos : 0<L := by decide +kernel
+  have hLs : c*c+4*c≤L*L := by decide +kernel
+  have hden : 3*L≤4*(1-L-c/2) := by decide +kernel
+  have hgap : 2*c+2*L+1/997<1 := by decide +kernel
+  have hLX : X≤L := by
+    by_contra hn
+    have hh := mul_pos (show 0<X-L by linarith) (show 0<X+L by linarith)
+    nlinarith
+  have hm := mul_le_mul_of_nonneg_left (show L+X≤2*L by linarith)
+      (show 0≤L-X by linarith)
+  have h1 := mul_le_mul_of_nonneg_left hU (show (0:Rat)≤4 by decide)
+  have h2 := mul_le_mul_of_nonneg_right hden hU0
+  have hp : 3*L*U≤2*L*(L-X) := by nlinarith
+  have hsum : 3*U+2*X≤2*L := by
+    by_contra hn
+    have hz := mul_pos hLpos (show 0<3*U+2*X-2*L by linarith)
+    nlinarith
+  change 3*U+2*X+2*c+e<1
+  linarith
+
+#print axioms linearLowBudget
 #print axioms reserveZero
 #print axioms reserveConcave
 #print axioms affineEnvelope

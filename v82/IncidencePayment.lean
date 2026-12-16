@@ -222,7 +222,7 @@ theorem linearLowBudget (e t X U : Rat)
     nlinarith
   change 3*U+2*X+2*c+e<1
   calc
-    _ ≤ (2*L+2*c)+1/997 := add_le_add (add_le_add_right hsum (2*c)) he
+    _ ≤ (2*L+2*c)+1/997 := add_le_add (add_le_add hsum (le_refl (2*c))) he
     _ = 2*c+2*L+1/997 := by ring
     _ < 1 := hgap
 

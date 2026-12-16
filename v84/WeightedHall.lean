@@ -101,7 +101,13 @@ theorem prescribedSurplus {D : Type} [DecidableEq D] [Fintype D]
     have hh : (∑ i : L,c i)=(∑ i : L,b i)+1 := by
       unfold c
       rw [Finset.sum_add_distrib]
-      simp
+      have he : (∑ i : L,(if i=i0 then (1:Nat) else 0))=1 := by
+        rw [←Finset.sum_filter]
+        have hset : (Finset.univ : Finset L).filter (fun i=>i=i0)={i0} := by
+          ext i
+          simp
+        rw [hset,Finset.sum_singleton]
+      rw [he]
     rw [hh,←hD]
     exact Finset.card_le_univ _
   · exact (hproper J he).trans (V56.sumNatMono J b c (by

@@ -37,6 +37,8 @@ For a given t_3, a prefix of three nonincreasing integers can be added iff 3*dp(
 
 At r=998, h=r, min avoiding t_3=563, maximal avoiding top-three sum=434, and a sufficient top-three sum is 435. One witness is (362,36,36,36,527 copies of 1), total 997, padded with zeros. It avoids every gate. It is an INTEGER PROFILE ONLY, not a graph or a counterexample. At this scale V53's inherited written seed >.2975*(r-1) guarantees only >=297, leaving a gap of 138 units in the sufficient uniform top-three bound.
 
+Run [49887221671](https://github.com/Fonterwastaken/erdos-617-cutoff/actions/runs/49887221671) reproduced the recurrence results, including the constrained-rank thresholds (434 at maximum rank 18, 435 at maximum rank 20 and all tested higher ranks) and the exact square guard count (39 rows fail this guard at scale 998, 33 at 1500). This calculation does not certify the old graph row predicates at those scales.
+
 The old 20-label diagnostic (180,95,90,40,16 copies of 37) has total 997 and top-three sum 365. In fact it fails the tail condition of every gate, even if all arithmetic rows were valid. V74 has not been shown either to admit or to exclude a genuine graph realizing this profile. Do not treat either profile as a graph witness satisfying all V66–V74 constraints.
 
 ## 3. New necessary row-missing bound from actual colours and minimum rank
@@ -69,7 +71,7 @@ For each private label i, C_i has r-b_i vertices and contains its own pivot only
 
 In a subset J whose deficits are all <=k (positive), assign every internal double to a support of minimum missed count. For k>=2 the V65 shifted product and V71.smallAssignedMiss give at most k missed private neighbours at the assigned row. If a row received b_i or more doubles, choose b_i of them. Their total missing pairs in the enlarged r-set are at most k*b_i+binom(b_i,2)<=k^2+binom(k,2). If this is <Q(r,h), every row must receive at most b_i-1 internal doubles. Hence
     D_J <= B_J-|J|.
-For k=1 the assigned miss bound is 2 (both misses >2 violate the shifted product), so Q>=3 rules out ALL internal doubles between deficit-one labels. This handles r=998 and h<=413, since (998-h)^2>2*(h*(h-1)+998-h) throughout that band (the difference is decreasing there). It does not handle arbitrary h>=414. No orientation or receiver-specific assumptions are added.
+For k=1 the assigned miss bound is 2 (both misses >2 violate the shifted product), so Q>=3 rules out ALL internal doubles between deficit-one labels. This handles r=998 and h<=413, since (998-h)^2>2*(h*(h-1)+998-h) throughout that band (the difference is decreasing there). Uniformly for r>=998 and 1000*h<=414*r the same difference is positive: multiplied by 10^6 it is at least 604*r^2-344000*r>0, by monotonicity in h. This does not handle arbitrary larger ranks. For every proper nonempty J in the small-light range with D_J<=B_J-|J|, minimality also gives D_(complement J)<=B_(complement J). Thus the number of crossing doubles is at least |J|+1, by D=B+1. This is stronger than merely strict Hall capacity. No orientation or receiver-specific assumptions are added.
 
 At r=998:
   h=20: Q>=788; k=23 gives 782<788.

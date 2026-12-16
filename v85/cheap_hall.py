@@ -97,6 +97,26 @@ def regression():
     a=check(998,b,S)
     assert a["excluded"]
     print("V84_RESIDUAL",json.dumps(a),flush=True)
+    b=[250,200,100]+[13]*3+[12]*34
+    S=[];h=len(b)
+    for i,bi in enumerate(b):
+        for k in range(bi+(i==0)):
+            j=(i+1+max(0,k-2)%(h-1))%h
+            if i<3 and k>=max(2,bi//2):j=(i+1+k%2)%3
+            if i>=3 and k==bi-1:j=0
+            S.append((i,j))
+    # Every light owner sends at least one edge to a heavy label;
+    # every label retains its two successor edges. Thus strict
+    # proper-subset capacity and the cheap internal light cuts pass.
+    a=check(998,b,S)
+    assert not a["excluded"]
+    t=g.check(998,b,S)
+    assert [x["j"] for x in t["bad"]]==[0,1]
+    assert [x["worst"][0] for x in t["first3"][:2]]==["-1693452/13","-2444606/27"]
+    assert sum(i>=3 and j>=3 for i,j in S)==384
+    print("NEW_RESIDUAL",json.dumps(a),flush=True)
+    print("NEW_RESIDUAL_PAYMENT",json.dumps(t),flush=True)
+    print("NEW_RESIDUAL_BUDGETS",json.dumps(receiver.residual_budgets(998,b,S)),flush=True)
     b=[180,95,90]+[18]*3+[17]*34
     print("CYCLIC",json.dumps(check(998,b,receiver.cyclic(b))),flush=True)
     b=[10]*29+[9];S=receiver.cyclic(b)

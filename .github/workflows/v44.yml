@@ -21,4 +21,4 @@ jobs:
           set -o pipefail
           lean +leanprover/lean4:v4.32.0 -DwarningAsError=true v44/SelectorScalar.lean | tee selector.log
           if grep -q sorryAx selector.log; then exit 1; fi
-          test "$(grep -c 'depends on axioms:' selector.log)" -eq 80
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' selector.log)" -eq 80

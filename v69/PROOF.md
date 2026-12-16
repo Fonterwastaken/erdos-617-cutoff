@@ -50,3 +50,7 @@ For global orientation conflicts V69 provides an orientation-free obstruction: a
 ## 4. Submission gate
 
 Still missing: an exhaustive theorem that every bounded-double frame at r>=998 violates an actual graph constraint, or a complete alternative rank schedule at 1/998; the integrated coloring-to-frame and local graph proofs; a final unconditional Lean statement matching the original problem; and independent replay/Comparator. A green check for local lemmas is not that statement. No announcement of a cutoff or submission to Tao is justified.
+
+## 5. Verified results
+
+The V69 combined workflow run [49853678320](https://github.com/Fonterwastaken/erdos-617-cutoff/actions/runs/49853678320) at f1cb31b8adb3bb1fd9ab7d1d94c5390ce3062065 passed. The workflow audited 72 declarations, rejecting sorryAx. The three V69 declarations are the receiver clique bound, finite weighted conflict deletion, and abstract global budget. The separate exact optimizer matched exhaustive enumeration on 250 deterministic synthetic instances; the dispersed count diagnostic has minimum pair slack 70. This is not a universal graph exclusion or a full cutoff proof.

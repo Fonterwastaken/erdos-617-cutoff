@@ -1,0 +1,32 @@
+name: V47 support-class routing at 998
+on:
+  push:
+    branches: [v47-local17]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 v47/verify.py v47/LocalClasses.lean
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Kernel check exact interval certificates
+        run: |
+          set -o pipefail
+          lean +leanprover/lean4:v4.32.0 -DwarningAsError=true v47/LocalClasses.lean | tee local47.log
+          if grep -q sorryAx local47.log; then exit 1; fi
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' local47.log)" -eq 24
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v47-exact-certificate
+          path: |
+            v47/LocalClasses.lean
+            local47.log

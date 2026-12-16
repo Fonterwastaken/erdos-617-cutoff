@@ -30,6 +30,7 @@ jobs:
           set -o pipefail
           export ELAN_TOOLCHAIN=leanprover/lean4:v4.32.0
           python3 upstream/cutoff-1760/check_schedule.py
+          python3 v75/rank_coverage.py upstream/cutoff-1760 | tee v75-coverage.log
           cd upstream/cutoff-1760/proof
           export LEAN_PATH="$PWD"
           lean -o LowNewArithmetic.olean LowNewArithmetic.lean
@@ -41,4 +42,6 @@ jobs:
         if: always()
         with:
           name: v75-schedule-audit
-          path: v75-audit.log
+          path: |
+            v75-audit.log
+            v75-coverage.log

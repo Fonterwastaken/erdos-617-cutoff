@@ -70,7 +70,7 @@ theorem fullSupportMiss (r x y cross : Int)
 /-- With both deficits bounded by k>=2, the shifted bound forces at
     least one of the two integer missing counts to be at most k. -/
 theorem smallAssignedMiss (a b k x y : Int)
-    (ha : 1≤a) (hb : 1≤b) (hak : a≤k) (hbk : b≤k) (hk : 2≤k)
+    (_ha : 1≤a) (hb : 1≤b) (hak : a≤k) (hbk : b≤k) (hk : 2≤k)
     (hprod : (x-1)*(y-1)≤(a-1)*(b-1)+1) : x≤k ∨ y≤k := by
   by_contra hn
   have hx : k≤x-1 := by

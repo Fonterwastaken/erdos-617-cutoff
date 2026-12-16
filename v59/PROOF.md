@@ -60,3 +60,5 @@ This is a numerical support/cost profile satisfying the listed necessary inequal
 ## 5. Formalization and submission gate
 
 V58B completed successfully (run 49779103352). V59 independently verifies the integer thresholds and diagnostic, and formalizes the same-singleton compression, no-split, cross-list and clique-union alternatives, and the finite component extraction interface. The local-rank theorem is a hypothesis in the latter. The complete graph-level local-rank proof and the universal target-component/representative existence statement are not yet formalized or proved in full. No Erdos617.uniform theorem at 998 and no Comparator proof exists. Do not send a new global record claim to Tao.
+
+**V60 follow-up:** the numerical profile in section 4 is also inconsistent with the crude heavy minimum-assignment row quota. See `v60/PROOF.md` for a stronger numeric diagnostic that passes the separate row checks and a new multi-group graph theorem excluding its realization.

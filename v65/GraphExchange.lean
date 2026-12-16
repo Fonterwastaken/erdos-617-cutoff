@@ -52,26 +52,26 @@ theorem pairIndependent (adj : V → V → Prop)
   · subst u; subst v; exact fun h => hn (sym h)
   · subst u; subst v; exact False.elim (hne rfl)
 
-noncomputable def private (adj : V → V → Prop) (p : L ↪ V) (j : L) : Finset V := by
+noncomputable def privateVertices (adj : V → V → Prop) (p : L ↪ V) (j : L) : Finset V := by
   classical
   exact Finset.univ.filter (fun x => V56.supports adj p x = ({j} : Finset L))
 
 theorem mem_private (adj : V → V → Prop) (p : L ↪ V) (j : L) (x : V) :
-    x∈private adj p j ↔ V56.supports adj p x=({j} : Finset L) := by
+    x∈privateVertices adj p j ↔ V56.supports adj p x=({j} : Finset L) := by
   classical
-  simp [private]
+  simp [privateVertices]
 
 /-- The private cliques are derived, not postulated. -/
 theorem privateClique (adj : V → V → Prop)
     (sym : ∀ ⦃x y : V⦄, adj x y → adj y x) (p : L ↪ V)
     (hp : V56.Independent adj (Finset.univ.map p))
     (hmax : ∀ S : Finset V, V56.Independent adj S → S.card≤Fintype.card L)
-    (j : L) : V59.Clique adj (private adj p j) := by
+    (j : L) : V59.Clique adj (privateVertices adj p j) := by
   classical
   intro x hx y hy hne
   by_contra hn
-  have hxs := (mem_private adj p j x).mp hx
-  have hys := (mem_private adj p j y).mp hy
+  have hxs := (mem_privateVertices adj p j x).mp hx
+  have hys := (mem_privateVertices adj p j y).mp hy
   have hs : ∀ v ∈ ({x,y}:Finset V), V56.supports adj p v⊆({j}:Finset L) := by
     intro v hv
     simp only [Finset.mem_insert,Finset.mem_singleton] at hv
@@ -86,7 +86,7 @@ theorem privateClique (adj : V → V → Prop)
 noncomputable def missed (adj : V → V → Prop) (p : L ↪ V)
     (T : Finset V) (j : L) : Finset V := by
   classical
-  exact (private adj p j).filter (fun x => x∉T ∧ ∀ y∈T, ¬ adj y x)
+  exact (privateVertices adj p j).filter (fun x => x∉T ∧ ∀ y∈T, ¬ adj y x)
 
 theorem mem_missed (adj : V → V → Prop) (p : L ↪ V)
     (T : Finset V) (j : L) (x : V) :

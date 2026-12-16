@@ -45,3 +45,21 @@ For a full pair-support block X=C_i union C_j union Z_ij the slack s=b_i+b_j-|Z_
 The public ledger lists Sneiderman's reported 1760 bound, not 998. His release cutoff-1760 at 31bd462 adapts Tilley's 1900 proof, uses a three-deficit bound followed by a rank schedule, and reports a clean kernel replay. The 40 blocks and 279 rows are at scale 1/1760 (some seed covers at 1/1750), so they cannot be invoked unchanged for 998. We have not proved new exact covers at 1/998 or a substitute complete terminal graph theorem.
 
 V68 advances the local structure of actual graphs and is compatible with V67's cut inequalities. It is not a universal payment theorem. The original coloring-to-frame reduction and general rank proofs still require an integrated formal proof. No Comparator replay for 998 and no new record submission are justified.
+
+## 4. Align the new cliques to the original pivots
+
+This is a further consequence of the actual cover, rather than a new assignment assumption. Let A,B be its two disjoint cliques and let t=|X minus (A union B)|<=2. For each of the two original disjoint private cliques C_i put p_i=|C_i intersect A|, q_i=|C_i intersect B|, c_i=|C_i minus (A union B)|, m_i=min(p_i,q_i), n_i=|C_i|. Let Delta_i be the sum of complement-degree slack over C_i intersect (A union B). For a vertex in C_i intersect A, every vertex in A and every vertex of C_i is a nonneighbor in H, so its H-degree is <=|B|-q_i+t. Hence its slack is >=q_i-t, since |B|<=R. The analogous bound on the other side is p_i-t. Summing yields
+    Delta_i >= 2*p_i*q_i-t*(p_i+q_i) >= (p_i+q_i)*(m_i-t).
+Also Delta_i>=0. If n_min=min(n_i,n_j)>t, it follows that
+    (m_i-t)_+ + (m_j-t)_+ <= R*s/(n_min-t).
+Here the degree slack sums are over disjoint subsets of X and their total is <=R*s. Thus
+    m_i+m_j+c_i+c_j <= 3t+R*s/(n_min-t).
+If the majority parts of both private cliques lay in the same one of A,B (ties can be decided arbitrarily), their combined sizes would fit in a clique of size <=R. Consequently
+    n_i+n_j <= R+3t+R*s/(n_min-t).
+If the strict opposite inequality holds, the original private cliques have opposite majority sides. Orient the nonexception doubles by those sides. Every such double misses at most m_i+c_i private vertices in its assigned original clique, and any two doubles assigned to the same side are adjacent. At most t double vertices are exceptions. The statement does not assert exact capacity or good costs for the exceptions.
+
+In a minimal bounded-double core of rank h>=18, B<=R and all deficits >=1, we have n_i+n_j>=R+h. For r>=998, s<=5 and n_min>=r/2, the displayed alignment criterion holds since
+    3t+R*s/(n_min-t) <= 6+5*(r-1)/(r/2-2) < 17 < h.
+Thus the two original private cliques align oppositely and all but at most two doubles of this near-tight pair can be assigned with at most 14 private misses and no missing pairs among the nonexception doubles in each assigned group. Indeed m_i+c_i<=2t+R*s/(n_min-t)<15. This applies to mixed/heavy pairs as well as light pairs, subject to the stated private-size and slack hypotheses. The original concentration/rank theorem is not needed if one assumes the explicit rank h>=18.
+
+This is not yet a universal cheap orientation: pair slack can exceed five, a private clique can be smaller than r/2, and locally aligned orientations may collectively overfill rows. Those cases and the global coloring-to-frame proof still require closure.

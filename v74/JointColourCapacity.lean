@@ -253,6 +253,65 @@ theorem jointMoment {I : Type} [DecidableEq I] (J : Finset I)
   have hp := mul_neg_of_pos_of_neg hS (show S*(P+M)-M*M<0 by omega)
   nlinarith
 
+
+/-- Hall-compatible ordered anchor pair. For equal-size anchors this
+    is equivalent to existence of a perfect foreign-colour matching. -/
+noncomputable def compatible (paint : V→V→K) (k : K) (A B : Finset V) : Prop := by
+  classical
+  exact ∀ T : Finset V, T⊆A → T.card≤(B.filter (fun y=>∃ x∈T,paint x y=k)).card
+
+/-- All anchors into which one outside vertex misses the same foreign
+    colour form a clique of Hall-compatible pairs. -/
+theorem sharedAnchorClique {L : Type} [DecidableEq L] (paint : V→V→K)
+    (r : Nat) (own k : K) (sym : ∀ a b, paint a b=paint b a)
+    (hcap : ∀ S : Finset V, S.card=r+1 → ∀ l : K,
+      ∃ a∈S, ∃ b∈S, a≠b ∧ paint a b=l)
+    (C : L→Finset V) (J : Finset L) (x : V)
+    (hrow : ∀ i∈J, (C i).card+1=r)
+    (hmono : ∀ i∈J,V59.Clique (fun a b=>paint a b=own) (C i))
+    (hdis : ∀ i∈J, ∀ j∈J, i≠j → Disjoint (C i) (C j))
+    (hx : ∀ i∈J, x∉C i) (hk : k≠own)
+    (hm : ∀ i∈J, ∀ y∈C i, paint x y≠k) :
+    V59.Clique (fun i j=>compatible paint k (C i) (C j)) J := by
+  classical
+  intro i hi j hj hne
+  unfold compatible
+  intro T hT
+  exact deficitOneHall paint r own k sym hcap (C i) (C j) T x
+    (hdis i hi j hj hne) (hx i hi) (hx j hj) (hmono i hi) (hmono j hj)
+    hk hT (hrow j hj) (hm i hi) (hm j hj)
+
+/-- Generic finite multiplicity accounting: a pair may be used repeatedly
+    only up to its actual compatibility cap. -/
+theorem reuseBudget {L E : Type} [DecidableEq L] [DecidableEq E]
+    (I : Finset L) (P : Finset E) (F : L→Finset E) (c : E→Nat)
+    (hsub : ∀ i∈I,F i⊆P)
+    (hcap : ∀ e∈P,(I.filter (fun i=>e∈F i)).card≤c e) :
+    ∑ i∈I,(F i).card≤∑ e∈P,c e := by
+  classical
+  have he : ∑ i∈I,(F i).card=∑ e∈P,(I.filter (fun i=>e∈F i)).card := by
+    calc
+      ∑ i∈I,(F i).card = ∑ i∈I,∑ e∈P,(if e∈F i then 1 else 0 : Nat) := by
+        apply Finset.sum_congr rfl
+        intro i hi
+        rw [←Finset.sum_filter]
+        have hh : P.filter (fun e=>e∈F i)=F i := by
+          ext e
+          simp only [Finset.mem_filter]
+          exact ⟨fun h=>h.2,fun h=>⟨hsub i hi h,h⟩⟩
+        rw [hh]
+        simp
+      _ = ∑ e∈P,∑ i∈I,(if e∈F i then 1 else 0 : Nat) := Finset.sum_comm
+      _ = _ := by
+        apply Finset.sum_congr rfl
+        intro e _
+        rw [←Finset.sum_filter]
+        simp
+  rw [he]
+  exact V56.sumNatMono P _ c hcap
+
+#print axioms sharedAnchorClique
+#print axioms reuseBudget
 #print axioms triangleForce
 #print axioms jointMoment
 #print axioms colourCap

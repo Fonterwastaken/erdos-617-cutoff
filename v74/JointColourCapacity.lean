@@ -1,0 +1,162 @@
+import ColourIncidence
+open Finset
+open scoped BigOperators
+namespace V74
+set_option linter.unusedSectionVars false
+variable {V K : Type} [DecidableEq V] [DecidableEq K]
+
+/-- Every independent set in any actual colour has size at most r. -/
+theorem colourCap (paint : V→V→K) (r : Nat) (k : K)
+    (hcap : ∀ S : Finset V, S.card=r+1 → ∀ l : K,
+      ∃ a∈S, ∃ b∈S, a≠b ∧ paint a b=l)
+    (S : Finset V) (hs : V56.Independent (fun x y=>paint x y=k) S) :
+    S.card≤r := by
+  by_contra hn
+  obtain ⟨T,hTS,hT⟩ := Finset.exists_subset_card_eq (show r+1≤S.card by omega)
+  obtain ⟨a,ha,b,hb,hab,he⟩ := hcap T hT k
+  exact hs a (hTS ha) b (hTS hb) hab he
+
+/-- An outside independent family missing colour k into an anchor set
+    spends the remaining independence capacity of that colour. -/
+theorem commonMissRank (paint : V→V→K) (r : Nat) (k : K)
+    (sym : ∀ a b, paint a b=paint b a)
+    (hcap : ∀ S : Finset V, S.card=r+1 → ∀ l : K,
+      ∃ a∈S, ∃ b∈S, a≠b ∧ paint a b=l)
+    (A W : Finset V) (hd : Disjoint A W)
+    (ha : V56.Independent (fun x y=>paint x y=k) A)
+    (hw : V56.Independent (fun x y=>paint x y=k) W)
+    (hmiss : ∀ x∈W, ∀ y∈A, paint x y≠k) :
+    A.card+W.card≤r := by
+  have hc : ∀ x∈A, ∀ y∈W, ¬paint x y=k := by
+    intro x hx y hy he
+    exact hmiss y hy x hx ((sym y x).trans he)
+  have hu := V56.independent_union (fun x y=>paint x y=k)
+    (fun {x y} he => (sym y x).trans he) A W ha hw hc
+  have h := colourCap paint r k hcap (A∪W) hu
+  rwa [Finset.card_union_of_disjoint hd] at h
+
+/-- Exact Hall-type inequality for each individual foreign colour and
+    arbitrary subfamily T of one anchor. No matching theorem is assumed. -/
+theorem anchorHall (paint : V→V→K) (r : Nat) (own k : K)
+    (sym : ∀ a b, paint a b=paint b a)
+    (hcap : ∀ S : Finset V, S.card=r+1 → ∀ l : K,
+      ∃ a∈S, ∃ b∈S, a≠b ∧ paint a b=l)
+    (A B T W : Finset V) (hAB : Disjoint A B)
+    (hWA : Disjoint W A) (hWB : Disjoint W B)
+    (ha : V59.Clique (fun x y=>paint x y=own) A)
+    (hb : V59.Clique (fun x y=>paint x y=own) B)
+    (hk : k≠own) (hT : T⊆A)
+    (hw : V56.Independent (fun x y=>paint x y=k) W)
+    (hmA : ∀ x∈W, ∀ y∈A, paint x y≠k)
+    (hmB : ∀ x∈W, ∀ y∈B, paint x y≠k) :
+    T.card+B.card+W.card≤r+
+      (B.filter (fun y=>∃ x∈T,paint x y=k)).card := by
+  classical
+  let N := B.filter (fun y=>∃ x∈T,paint x y=k)
+  let U := B\N
+  have hN : N⊆B := Finset.filter_subset _ _
+  have hUB : U⊆B := Finset.sdiff_subset
+  have hTU : Disjoint T U := Finset.disjoint_left.mpr
+    (fun x hx hy=>(Finset.disjoint_left.mp hAB) (hT hx) (hUB hy))
+  have hiT : V56.Independent (fun x y=>paint x y=k) T := by
+    intro x hx y hy hne h
+    exact hk (h.symm.trans (ha x (hT hx) y (hT hy) hne))
+  have hiU : V56.Independent (fun x y=>paint x y=k) U := by
+    intro x hx y hy hne h
+    exact hk (h.symm.trans (hb x (hUB hx) y (hUB hy) hne))
+  have hcross : ∀ x∈T, ∀ y∈U, ¬paint x y=k := by
+    intro x hx y hy he
+    exact (Finset.mem_sdiff.mp hy).2 (Finset.mem_filter.mpr ⟨hUB hy,⟨x,hx,he⟩⟩)
+  have hi := V56.independent_union (fun x y=>paint x y=k)
+    (fun {x y} he=>(sym y x).trans he) T U hiT hiU hcross
+  have hd : Disjoint (T∪U) W := by
+    apply Finset.disjoint_left.mpr
+    intro x hx hxW
+    rcases Finset.mem_union.mp hx with ht|hu
+    · exact (Finset.disjoint_left.mp hWA) hxW (hT ht)
+    · exact (Finset.disjoint_left.mp hWB) hxW (hUB hu)
+  have hmiss : ∀ x∈W, ∀ y∈T∪U, paint x y≠k := by
+    intro x hx y hy
+    rcases Finset.mem_union.mp hy with ht|hu
+    · exact hmA x hx y (hT ht)
+    · exact hmB x hx y (hUB hu)
+  have hh := commonMissRank paint r k sym hcap (T∪U) W hd hi hw hmiss
+  rw [Finset.card_union_of_disjoint hTU] at hh
+  have hcard : U.card+N.card=B.card := by
+    change (B\N).card+N.card=B.card
+    rw [Finset.card_sdiff_of_subset hN]
+    have hn := Finset.card_le_card hN
+    omega
+  change T.card+B.card+W.card≤r+N.card
+  omega
+
+/-- A common missing colour at one exterior vertex implies the complete
+    Hall condition between two deficit-one cliques. -/
+theorem deficitOneHall (paint : V→V→K) (r : Nat) (own k : K)
+    (sym : ∀ a b, paint a b=paint b a)
+    (hcap : ∀ S : Finset V, S.card=r+1 → ∀ l : K,
+      ∃ a∈S, ∃ b∈S, a≠b ∧ paint a b=l)
+    (A B T : Finset V) (x : V)
+    (hAB : Disjoint A B) (hxA : x∉A) (hxB : x∉B)
+    (ha : V59.Clique (fun x y=>paint x y=own) A)
+    (hb : V59.Clique (fun x y=>paint x y=own) B)
+    (hk : k≠own) (hT : T⊆A) (hB : B.card+1=r)
+    (hmA : ∀ y∈A, paint x y≠k) (hmB : ∀ y∈B, paint x y≠k) :
+    T.card≤(B.filter (fun y=>∃ z∈T,paint z y=k)).card := by
+  classical
+  have hdA : Disjoint ({x}:Finset V) A := by simpa using hxA
+  have hdB : Disjoint ({x}:Finset V) B := by simpa using hxB
+  have h := anchorHall paint r own k sym hcap A B T {x} hAB hdA hdB ha hb hk hT
+    (by intro a ha b hb hn; have ea := Finset.mem_singleton.mp ha; have eb := Finset.mem_singleton.mp hb; exact False.elim (hn (ea.trans eb.symm)))
+    (by intro y hy z hz; have e := Finset.mem_singleton.mp hy; subst y; exact hmA z hz)
+    (by intro y hy z hz; have e := Finset.mem_singleton.mp hy; subst y; exact hmB z hz)
+  rw [Finset.card_singleton] at h
+  omega
+
+/-- Sum of available independent-set slack across foreign colours.
+    Integer subtraction is deliberate: no saturating Nat subtraction. -/
+theorem slackBudget {I : Type} [DecidableEq I] (J : Finset I)
+    (nA nB r E : Int) (s e : I→Int)
+    (hpalette : (J.card:Int)=r-1)
+    (hcost : ∑ k∈J,e k=nA*nB-E)
+    (hslack : ∀ k∈J,s k≤r-nA-nB+e k) :
+    ∑ k∈J,s k≤(r-1)+(r-nA-1)*(r-nB-1)-E := by
+  classical
+  have hm (U : Finset I) (hU : ∀ k∈U,s k≤r-nA-nB+e k) :
+      ∑ k∈U,s k≤∑ k∈U,(r-nA-nB+e k) := by
+    induction U using Finset.induction_on with
+    | empty => simp
+    | @insert k U hk ih =>
+      rw [Finset.sum_insert hk,Finset.sum_insert hk]
+      have hh := ih (fun i hi=>hU i (Finset.mem_insert_of_mem hi))
+      have hk' := hU k (Finset.mem_insert_self _ _)
+      omega
+  have hh := hm J hslack
+  rw [Finset.sum_add_distrib,Finset.sum_const,hcost] at hh
+  simp only [nsmul_eq_mul] at hh
+  rw [hpalette] at hh
+  nlinarith
+
+/-- Weighted Cauchy step, stated as a division-free local square.
+    Summation gives the joint moment inequality. -/
+theorem weightedSquare (s n p M S : Int)
+    (hs : 0≤s) (_hn : 0≤n) (hp : n*n≤s*(p+n)) (hpair : 0≤p+n) :
+    2*S*M*n≤S*S*(p+n)+M*M*s := by
+  by_cases hz : s=0
+  · have hn0 : n=0 := by rw [hz,zero_mul] at hp; nlinarith
+    have hprod := mul_nonneg (sq_nonneg S) hpair
+    rw [hn0,hz] at *
+    nlinarith
+  · have hpos : 0<s := by omega
+    have ha := mul_nonneg (sq_nonneg S) (show 0≤s*(p+n)-n*n by omega)
+    have hb := sq_nonneg (S*n-M*s)
+    have hc : 0≤s*(S*S*(p+n)+M*M*s-2*S*M*n) := by nlinarith
+    exact (nonneg_of_mul_nonneg_right hc hpos)
+
+#print axioms colourCap
+#print axioms commonMissRank
+#print axioms anchorHall
+#print axioms deficitOneHall
+#print axioms slackBudget
+#print axioms weightedSquare
+end V74

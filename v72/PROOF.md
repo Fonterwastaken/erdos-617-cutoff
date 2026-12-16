@@ -24,7 +24,7 @@ A surviving singleton cannot lose its support either, since then it was itself i
 
 ## Formal verification scope
 
-Run 49878307273 at bd48d192303c66e1c3a9b4ec92ebbaa9530107e3 passed the combined audit of 84 declarations with no sorryAx, including V72.avoidOne, greedyRows, hallRankDrop, firstDeletion, fullAbsorption and noDoubleFull. Their axiom sets are the standard Lean classical axioms. The firstDeletionNoLost wrapper was added subsequently; check its own workflow before claiming it passed.
+Run 49878307273 at bd48d192303c66e1c3a9b4ec92ebbaa9530107e3 passed the combined audit of 84 declarations with no sorryAx, including V72.avoidOne, greedyRows, hallRankDrop, firstDeletion, fullAbsorption and noDoubleFull. Their axiom sets are the standard Lean classical axioms. The firstDeletionNoLost wrapper passed run 49878684917 at cac8f3bb8eac03ba367a553460100d5c7ff28ea0, with 85 audited declarations. The subsequently added equalRowsCard and deleteFullRows statements construct the induced residual set and its invariants; their newer workflow must be checked separately.
 
 The first deletion has size exactly (r-|F|)r+1 by disjointness of the full private rows. The rank drops by exactly |F| because all retained pivots survive. Repeated arbitrary full-clique deletion is V71.fullCliqueDrop. V66 tight deletion then supplies the minimality reduction in the no-full-clique bounded-double class. Translating the whole Finset development into the original Frame type and its counting/quotas remains to be integrated into V70, as does a single kernel statement for the complete reduction chain.
 

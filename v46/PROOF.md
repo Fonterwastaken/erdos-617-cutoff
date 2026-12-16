@@ -65,3 +65,29 @@ Every receiver is paid; summing contradicts sum(c_j-s_j)=e. This proves the cond
 This permits nonzero heavy-heavy interaction and multiple heavy neighbours, as requested in V46A–B. It uses total heavy deficit and incident mass bounds, unlike V45's per-label bounds, so it is a different sufficient family, not a logical superset of every V45 case. In particular it excludes the V44 cyclic example, with substantial flexibility to add heavy neighbours when the total budgets permit.
 
 It does NOT prove that every counterexample admits a split satisfying H,U,W. The complete global theorem and the formalization of the graph arguments remain open. No new cutoff claim should be submitted to Tao. This branch uses E=1/997 throughout its new certificate, so its conditional statement applies for r>=998, not merely r>=999. All constants are rational; no floating search result is asserted as a theorem.
+
+## 5. V46C: component-local budgets (no total heavy budget)
+
+Form the induced heavy support graph (vertices d_i>a, edges the heavy-heavy doubles). For every heavy component A let its budget triple be:
+  H(A)=sum_{i in A} d_i;
+  U(A)=mass of distinct doubles having a support in A;
+  W(A)=mass of doubles with both supports in A.
+For a light vertex j let A(j) be the union of all heavy components containing at least one heavy neighbour of j, and define the same three budgets on A(j). The heavy components in such a union are disjoint, and the budget U counts each double once.
+
+It suffices that EACH individual heavy component A and EACH light neighbourhood union A(j) satisfy H<=.36, U<=.39, W<=.025. There is NO bound on the total heavy deficit, total heavy incident mass or total heavy-heavy mass over all components.
+
+Proof: each heavy-heavy edge belongs to one component, so the assigned-miss bound Xh follows from H(A)<=H. Each mixed edge has a heavy endpoint of deficit <=H, giving X as before. If two heavy alternate destinations occur for a missing pair, its sender is either heavy (both destinations belong to its own component) or light (both components belong to A(sender)), so the sum of their deficits is <=H and the same PH² certificate applies. All light ownership and light-sender estimates depend only on the overall D<=r. At a light receiver j, all its heavy senders belong to A(j). Their combined owned mass, deficits, and heavy-heavy owned mass are bounded by the local U,H,W; the upper bound on the count of such senders is still 10. Consequently section 2 applies without any changes in the estimates. At a heavy receiver j, all heavy senders belong to its own component A; its owned mass and the mass of external double endpoints with alternate j lie in the incident budget U(A), and those with heavy senders lie in W(A). Thus the polygon constraints and beta bounds of section 3 also apply unchanged. Every row is paid. This proves the claimed extension.
+
+As a necessary condition at r=998, any residual frame must have a heavy component or a light neighbourhood union with at least one of:
+  integer deficit sum >=359;
+  incident double count >=389;
+  internal heavy-heavy double count >=25.
+The thresholds follow from multiplying H,U,W by 997. They are necessary, not sufficient, for a graph realization.
+
+## 6. Re-certification of the local rank theorem at 998
+
+The V42 graph argument and exact scalar conditions were replayed with E=1/997 instead of 1/998. The same integer surplus budgets 220 (positive rank<=16) and 222 (balanced rank<=15) remain valid uniformly for r>=998. The new scalar certificates also establish conditional positive-rank 17 when the greedy pivot support count is at most 6 (surplus budget 254), and rank 18 when that support count is at most 3 (surplus budget 291). These extra two statements are conditional on that bound for the selected minimum-full-degree greedy pivots, not on the original two-support frame; the greedy pivot set in V42 can be different. The proofs inherit all of V42's graph hypotheses and its outstanding formalization obligation.
+
+## 7. The remaining coverage obstruction
+
+At r=998 consider a pure count profile of 19 retained labels with deficits 350, seventeen 36's, and one 35. These sum to 997 and the three largest sum to 422. Put b_i parallel doubles from label i to its cyclic successor (undirected support edges) and add one extra edge to the first block. The total double count is 998. Every proper nonempty label subset loses at least one outgoing block of >=35, hence is strictly below its deficit capacity (even if it includes the extra edge). Every label exceeds the fixed light threshold .034, so the whole cycle is one heavy component violating the V46 budgets. The local positive-surplus region has rank 19. This shows why V46's coverage cannot be inferred merely from the counts, even with a large three-deficit sum. It is not a colouring, nor a counterexample to the conjecture. Actual edge geometry or a different universal terminal argument is still necessary. In particular no complete cutoff at 998 or 999 has been established.

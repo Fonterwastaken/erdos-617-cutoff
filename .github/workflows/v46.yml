@@ -11,6 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 v46/verify.py
+      - run: python3 v46/local998.py
       - name: Install pinned Lean
         run: |
           curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
@@ -22,3 +23,6 @@ jobs:
           lean +leanprover/lean4:v4.32.0 -DwarningAsError=true v46/PooledScalar.lean | tee pooled.log
           if grep -q sorryAx pooled.log; then exit 1; fi
           test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' pooled.log)" -eq 1
+          lean +leanprover/lean4:v4.32.0 -DwarningAsError=true v46/Local998.lean | tee local998.log
+          if grep -q sorryAx local998.log; then exit 1; fi
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' local998.log)" -eq 40

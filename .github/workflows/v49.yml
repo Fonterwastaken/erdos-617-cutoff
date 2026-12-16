@@ -11,6 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 v49/verify.py v49/ReceiverScalar.lean
+      - run: python3 v49/budget_verify.py v49/BudgetScalar.lean
       - name: Install pinned Lean
         run: |
           curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
@@ -22,6 +23,9 @@ jobs:
           lean +leanprover/lean4:v4.32.0 -DwarningAsError=true v49/ReceiverScalar.lean | tee receiver.log
           if grep -q sorryAx receiver.log; then exit 1; fi
           test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' receiver.log)" -eq 5
+          lean +leanprover/lean4:v4.32.0 -DwarningAsError=true v49/BudgetScalar.lean | tee budget.log
+          if grep -q sorryAx budget.log; then exit 1; fi
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' budget.log)" -eq 3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -29,3 +33,5 @@ jobs:
           path: |
             v49/ReceiverScalar.lean
             receiver.log
+            v49/BudgetScalar.lean
+            budget.log

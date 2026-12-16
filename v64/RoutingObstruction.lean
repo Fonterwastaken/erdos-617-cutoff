@@ -6,7 +6,7 @@ namespace V64
 set_option linter.unusedSectionVars false
 variable {L D : Type} [DecidableEq L] [Fintype L] [Fintype D]
 
-def someEmb : L ↪ Option L := ⟨some, Option.some.inj⟩
+def someEmb : L ↪ Option L := ⟨some, fun _ _ h => Option.some.inj h⟩
 def cap (b : L → Nat) (k : Nat) : Option L → Nat
   | none => k
   | some j => b j
@@ -84,9 +84,12 @@ theorem dummyCut (b : L → Nat) (q : D → Finset L) (k : Nat)
     by_contra hnone
     have hz : ((Finset.univ : Finset D).filter (fun x => choices q x ⊆ I))=∅ := by
       ext x
-      simp only [Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_empty,iff_false]
-      intro hs
-      exact hnone (hs (by simp [choices]))
+      constructor
+      · intro hx
+        have hs := (Finset.mem_filter.mp hx).2
+        exact False.elim (hnone (hs (by simp [choices])))
+      · intro hx
+        exact False.elim (by simpa using hx)
     rw [hz,Finset.card_empty] at hI
     omega
   let J := (Finset.univ : Finset L).filter (fun j => some j ∈ I)

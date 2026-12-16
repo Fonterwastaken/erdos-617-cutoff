@@ -29,7 +29,9 @@ theorem momentMonotone (M A H C : Rat) (hM : A≤M) (hA : 0≤A)
     have he : M*M*(H+A)-A*A*(H+M)=(M-A)*(A*M+H*(M+A)) := by ring
     have h2 := mul_le_mul_of_nonneg_right hm (show 0≤H+A by linarith)
     have h3 : A*A*(H+M)≤(C*(H+A))*(H+M) := by nlinarith
-    exact (mul_le_mul_right hp).mp h3
+    by_contra hn
+    have hb := mul_lt_mul_of_pos_right (lt_of_not_ge hn) hp
+    exact (not_lt_of_ge h3) hb
 
 /-- Actual-colour restriction on the scaled incoming mass. The moment
     inequality and weighted graph independence are explicit premises;
@@ -41,7 +43,9 @@ theorem momentCap (A Z C c M : Rat)
   have hh := momentMonotone M (A*Z) (4*c*Z*Z) C hM
     (mul_nonneg hA hZ.le) (by positivity) hm
   have he : ((A*A-4*C*c)*Z)*Z≤(C*A)*Z := by nlinarith
-  exact (mul_le_mul_right hZ).mp he
+  by_contra hn
+  have hb := mul_lt_mul_of_pos_right (lt_of_not_ge hn) hZ
+  exact (not_lt_of_ge he) hb
 
 /-- Capped rank-sensitive quadratic reserve, using the old verified
     concavity theorem by an exact positive rescaling. -/
@@ -68,7 +72,7 @@ theorem rankReserveFormula (T c Z : Rat) (hc : 0<c) :
   apply (eq_div_iff (show 4*c≠0 by positivity)).mpr
   calc
     ((2/c)*V82.reserve (T/2) (c*Z/2))*(4*c)
-        = 8*V82.reserve (T/2) (c*Z/2) := by field_simp [ne_of_gt hc] <;> ring
+        = 8*V82.reserve (T/2) (c*Z/2) := by field_simp [ne_of_gt hc]; ring
     _ = _ := h
 
 /-- Maximizing over the sampled mass, not over graph configurations,
@@ -85,12 +89,12 @@ theorem rankReservePay (T c Z S : Rat)
       ((div_le_iff₀ h2c).mpr (by nlinarith))
     have hEq : (T*T-(0:Rat)^2)/(4*c)=
       T*(T/(2*c))-c*(T/(2*c))*(T/(2*c)) := by
-      field_simp [ne_of_gt hc] <;> ring
+      field_simp [ne_of_gt hc]; ring
     rw [hEq]
     exact hh
   · rw [max_eq_right (show 0≤T-2*c*Z by linarith)]
     have hEq : (T*T-(T-2*c*Z)^2)/(4*c)=T*Z-c*Z*Z := by
-      field_simp [ne_of_gt hc] <;> ring
+      field_simp [ne_of_gt hc]; ring
     rw [hEq]
     exact hpay Z hZ le_rfl
 

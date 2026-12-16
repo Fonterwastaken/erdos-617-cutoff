@@ -7,7 +7,7 @@ variable {V L : Type} [DecidableEq V] [DecidableEq L]
 
 /-- After the first rank drop, any full clique can be removed. The graph
     hypothesis on outside contacts follows from the original quota. -/
-theorem fullCliqueDrop (adj : V → V → Prop)
+theorem fullCliqueDrop [Fintype V] (adj : V → V → Prop) [DecidableRel adj]
     (sym : ∀ ⦃x y : V⦄, adj x y → adj y x)
     (X C S : Finset V) (r h : Nat)
     (hC : C⊆X) (hc : C.card=r) (hhr : h<r)

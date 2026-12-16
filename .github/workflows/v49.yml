@@ -1,0 +1,31 @@
+name: V49 receiver-dependent exact rebate at 998
+on:
+  push:
+    branches: [v49-receiver998]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 v49/verify.py v49/ReceiverScalar.lean
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Kernel check arithmetic
+        run: |
+          set -o pipefail
+          lean +leanprover/lean4:v4.32.0 -DwarningAsError=true v49/ReceiverScalar.lean | tee receiver.log
+          if grep -q sorryAx receiver.log; then exit 1; fi
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' receiver.log)" -eq 5
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v49-exact
+          path: |
+            v49/ReceiverScalar.lean
+            receiver.log

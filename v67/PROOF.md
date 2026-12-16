@@ -62,3 +62,20 @@ This couples the V66 expansion to the joint V57 quota above. This last finite su
 The module CutExchange.lean supplies the graph-level local residual rank, one-slack clique, and padded-cut theorem with V66 minimality explicitly as a premise, plus the two cut arithmetic identities and joint group budget algebra. The counts in sections 1–3 are written graph deductions. The Lean workflow is a fresh check; no success claim before its result.
 
 These constraints apply regardless of the ownership orientation and therefore can be used alongside any V62/V63 payment family or V59 component-local selector, provided the same actual graph is used. They do NOT yet imply a universal payment or selector. In particular no bound has been proved on all exterior contact patterns, and the large-heavy-row and mixed-cost families remain unresolved. No unconditional Erdos617.uniform at 998, Comparator verification or new submission to Tao is justified.
+
+## 5. Exact fixed-T separation oracle
+
+For fixed I,T and each label j outside I let m_j be the number of surviving boundary doubles with other support in I and c_j the number of touched private vertices. Let z_jk count doubles with supports j,k surviving T. Then, for any J outside I,
+
+  m_T(I,J) - c_T(J) - (B_J-D_J)
+    = sum_(j in J)(m_j-b_j-c_j) + sum_(j<k in J) z_jk.
+
+Maximize the right side over all J by maximum closure: a label node has its signed singleton weight and each positive internal double-group weight is a bonus node with mandatory arcs to both labels. The finite source-sink min cut equals total positive weight minus the maximum score. A positive score disproves the candidate frame. The empty set gives score zero and is not a strict witness.
+
+For a nonempty J of rank at most 16, an optimum >=0 is forbidden by the strict V56-dependent inequality. Force the smallest member, ban smaller labels, solve the unrestricted closure as an upper bound and, if its optimum is too large, branch by excluding one selected nonmandatory label. This is exact because every feasible smaller set must exclude some such label. The cardinality-constrained procedure is not claimed polynomial-time.
+
+The standalone cut_optimizer.mjs implements both variants. The exact integer algorithm was tested against exhaustive enumeration on 250 deterministic synthetic instances, 500 comparisons total. There were no mismatches. It does not construct the required actual-graph T or prove that any positive witness exists.
+
+## 6. Verified kernel status
+
+V67 CI run 49850859720 at f0d2cbb1c25ebd403b4f4e826f29fc6661f63a98 completed successfully. Its log lists all six V67 declarations, with only propext, Classical.choice and Quot.sound among their axioms. The workflow audited 62 declarations across the combined module and rejected sorryAx. The paddedCut theorem is conditional on the explicit minimality consequence from V66; the final all-case graph contradiction has not been proved. The optimizer is a separate tested algorithm, not a Lean theorem.

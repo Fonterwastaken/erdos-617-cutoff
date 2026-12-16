@@ -1,0 +1,52 @@
+name: V57 genuine block augmentation and exact parallel-group quota
+on:
+  push:
+    branches: [v57-block-augmentation]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 v57/verify.py
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: 81a5d257c8e410db227a6665ed08f64fea08e997
+          path: mathlib
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Check formal graph and algebra interfaces
+        working-directory: mathlib
+        run: |
+          set -o pipefail
+          lake exe cache get Mathlib.Combinatorics.Hall.Finite Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Tactic.Ring Mathlib.Tactic.Linarith
+          cp ../v56/HallSelector.lean .
+          cp ../v57/BlockAugment.lean .
+          lake env lean -DwarningAsError=true -o HallSelector.olean HallSelector.lean | tee hall.log
+          LEAN_PATH="$PWD:$(lake env printenv LEAN_PATH)" lake env lean -DwarningAsError=true -o BlockAugment.olean BlockAugment.lean | tee block.log
+          if grep -q sorryAx hall.log block.log; then exit 1; fi
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' block.log)" -eq 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v57-kernel
+          path: |
+            mathlib/hall.log
+            mathlib/block.log
+          if-no-files-found: warn

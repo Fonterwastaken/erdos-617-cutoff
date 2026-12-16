@@ -112,3 +112,6 @@ The table in verify.py checks 20 choices of (a,p,z,lambda) uniformly for R>=997.
 The smaller deficit tables reach z=.25 for a=.025 and z=.17 for a=.01. These are conditional inequalities on actual groups, not claims about the existence of such frames. The exact integer cutoffs follow from B_L+1<lambda*a*998 and gmax>997(B_L+1)/(lambda B_L). The maximum B_L gives the weakest latter bound. The rank-two deduction also requires the no-full-clique residue and inherited V56.
 
 Remaining global blockers: low mixed partners, heavy-heavy double owners, and dominant groups not paid by the joint reserve. A universal selector has not been established. V61 verifies sampled contact selection on finite sets using Nat.ceil and the subset-cardinality theorem, partner-specific algebra, count inequalities and joint reserve arithmetic. This is not a full kernel proof of the original graph theorem or of Erdős 617 at 998. No new global cutoff claim should be submitted to Tao.
+
+## V61B follow-up
+See `BAND.md`: the pure all-high .90 family is excluded on the entire finite band 998<=r<=1809 by dominant-group concentration, minimum incident counts, and 168 exact affine endpoint comparisons. This is a genuine family-level exclusion with the stated inherited graph hypotheses, not a global cutoff.

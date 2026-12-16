@@ -102,7 +102,7 @@ theorem dominantGroup (R B l g : Rat) (hR : 0<R) (hB : 0≤B)
 def reserveK (a q l c : Rat) : Rat := q-a*(c+l/2)-1/(2*997)
 
 theorem reserveContact (R b o w q S a l c : Rat)
-    (hR : 997≤R) (hb : 0≤b) (hba : b≤a*R)
+    (hR : 997≤R) (hba : b≤a*R)
     (hw : 0≤w) (hwl : w≤l*b) (hl : 0≤l) (hc : 0≤c)
     (hown : o-b≤c*b)
     (hquota : V60.quad (q*R+b-o-1) w≤S) :
@@ -125,7 +125,7 @@ theorem jointPayment (S ci ch g w K R : Rat)
     (hcharge : ch≤g*w) :
     ci+ch≤S := by
   have hh := mul_le_mul_of_nonneg_right hg hw
-  have hp := mul_le_mul_of_nonneg_left hreserve (show (0:Rat)≤103/123 by decide)
+  have hp := mul_le_mul_of_nonneg_left hreserve (show (0:Rat)≤103/123 by decide +kernel)
   nlinarith
 
 theorem positiveExcess (M S R : Rat) (hR : 0<R)

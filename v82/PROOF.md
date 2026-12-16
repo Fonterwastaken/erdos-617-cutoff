@@ -111,7 +111,7 @@ Consequently V79 coverage is enlarged by explicit incidence conditions, but no e
 
 ## 7. Verification scope
 
-IncidencePayment.lean checks the abstract finite envelope and its concavity, touching-pair bound, integer scaling, uniform payment implication and selected rational families. receiver.py is an exact arithmetic replay, not an exhaustive graph feasibility solver. The finite graph routing, sampling, Turan group owner cap and all support-profile coverage are not a complete Lean original-statement proof. Check the V82 CI result before counting its ten new declarations as a passed full audit.
+IncidencePayment.lean checks the abstract finite envelope and its concavity, touching-pair bound, integer scaling, uniform payment implication and selected rational families. receiver.py is an exact arithmetic replay, not an exhaustive graph feasibility solver. The finite graph routing, sampling, Turan group owner cap and all support-profile coverage are not a complete Lean original-statement proof. The corrected V82 run [49905794739](https://github.com/Fonterwastaken/erdos-617-cutoff/actions/runs/49905794739) at 70c69a49a10dc34710c05fde3a9a4b0bb79b7d5f passed all 179 combined declarations (ten new V82), with only propext, Classical.choice and Quot.sound, and replayed the exact Python certificates. The initial runs failed on a strict unused-argument warning and default rational decide reduction; these were corrected by naming the unused argument and using decide +kernel. V82B adds one more scalar declaration; check its own workflow before claiming the 180-declaration audit passed.
 
 ## 8. V82B — a linear lower budget for every support size
 

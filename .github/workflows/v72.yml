@@ -33,7 +33,7 @@ jobs:
           lean -DwarningAsError=true --version
           lake env lean -DwarningAsError=true -o GraphCombined.olean GraphCombined.lean | tee graph.log
           if grep -q sorryAx graph.log; then exit 1; fi
-          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' graph.log)" -eq 85
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' graph.log)" -eq 87
       - uses: actions/upload-artifact@v4
         if: always()
         with:

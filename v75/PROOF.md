@@ -59,7 +59,7 @@ And for every integer a>=1,
     m*a*(a+1) >= 2*a*(r-h)-h*(h-1).
 The ordinary per-outside-vertex bound deg_G(x,C)<=m+1 also follows because at most m foreign colours appear inside C, and each other foreign colour must be seen into C from x. Thus domination gives h*(m+1)>=r.
 
-Define Q(r,h) as the maximum of 1, ceil(r/h)-1, ceil(d^2/(H+d)), and the integer tangent lower bounds ceil((2*a*d-H)/(a*(a+1))) for 1<=a<=r. (Larger a give a bound no better than 1, because 2*a*d/(a*(a+1))<2; even allowing all a does not weaken the result.) Then every such r-set must have m>=Q(r,h). The inequality holds regardless of how its doubles are assigned.
+Define Q(r,h) as the maximum of 1, ceil(r/h)-1, ceil(d^2/(H+d)), and the integer tangent lower bounds ceil((2*a*d-H)/(a*(a+1))) for 1<=a<=r. (This finite range is sufficient for the examples below; allowing all integer a>=1 can only strengthen the lower bound.) Then every such r-set must have m>=Q(r,h). The inequality holds regardless of how its doubles are assigned.
 
 This is stronger than the old singleton quota/degree bound in many ranks. It is derived from all actual foreign colours and remains valid under the original induced deletion, not under an arbitrary quota-only graph.
 

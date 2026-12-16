@@ -24,9 +24,11 @@ theorem missClique (adj : V → V → Prop)
   apply V67.slackOneClique adj sym p hp hmax {x} (blockMiss adj X x) U
     (V65.singletonIndependent adj x)
   · intro y hy
-    exact hX y ((Finset.mem_singleton.mp hy).symm ▸ hx)
+    have h := Finset.mem_singleton.mp hy
+    subst y
+    exact hX x hx
   · intro y hy
-    exact hX y (mem_blockMiss adj X x y |>.mp hy).1
+    exact hX y ((mem_blockMiss adj X x y).mp hy).1
   · intro y hy
     exact (Finset.mem_inter.mp hy).2
   · simpa using hU
@@ -65,8 +67,8 @@ theorem twoCliqueCover (adj : V → V → Prop)
   classical
   let A := blockMiss adj X x
   let B := blockMiss adj X y
-  have ha : A⊆X := fun z hz => (mem_blockMiss adj X x z |>.mp hz).1
-  have hb : B⊆X := fun z hz => (mem_blockMiss adj X y z |>.mp hz).1
+  have ha : A⊆X := fun z hz => ((mem_blockMiss adj X x z).mp hz).1
+  have hb : B⊆X := fun z hz => ((mem_blockMiss adj X y z).mp hz).1
   have hd := missDisjoint adj sym p hp hmax X U x y hx hy hX hU hxy hn
   have hca := missClique adj sym p hp hmax X U x hx hX hU
   have hcb := missClique adj sym p hp hmax X U y hy hX hU
@@ -109,9 +111,13 @@ theorem feeWitness {E : Type} [DecidableEq E] (S : Finset E)
   push_neg at hn
   have hb := sumFeeLower S fee s hn
   have he' : ((r:Int)-1)*((r:Int)-s)≤(S.card:Int) := by
-    exact_mod_cast he
+    have h := (Int.ofNat_le.mpr he)
+    push_cast [Nat.cast_sub (show 1≤r by omega),Nat.cast_sub hs] at h
+    exact h
   have hf' : ((∑ v∈S, fee v : Nat):Int)≤((r:Int)-1)*((r:Int)-1)*s := by
-    exact_mod_cast hfee
+    have h := (Int.ofNat_le.mpr hfee)
+    push_cast [Nat.cast_sub (show 1≤r by omega)] at h
+    exact h
   have hb' : ((s:Int)+1)*(S.card:Int)≤((∑ v∈S, fee v : Nat):Int) := by
     exact_mod_cast hb
   have hs' : (s:Int)*(s:Int)<(r:Int) := by exact_mod_cast hsmall

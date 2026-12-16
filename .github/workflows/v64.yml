@@ -1,0 +1,51 @@
+name: V64 integer routing overload and Hall reserve obstruction
+on:
+  push:
+    branches: [v64-routing-obstruction]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 v62/verify.py
+          python3 v63/verify.py
+          python3 v64/verify.py
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: 81a5d257c8e410db227a6665ed08f64fea08e997
+          path: mathlib
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.32.0
+      - name: Kernel check unified payment and prior contact lemmas
+        working-directory: mathlib
+        run: |
+          set -o pipefail
+          lake exe cache get Mathlib.Combinatorics.Hall.Finite Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Tactic.Ring Mathlib.Tactic.Linarith Mathlib.Tactic.FieldSimp Mathlib.Data.Rat.Floor Mathlib.Data.Fintype.Option
+          { printf 'import Mathlib.Data.Fintype.Option\nimport Mathlib.Tactic.Ring\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Tactic.FieldSimp\nimport Mathlib.Data.Rat.Floor\n'; cat ../v56/HallSelector.lean; tail -n +4 ../v60/CrossContact.lean; tail -n +3 ../v61/SampledContact.lean; tail -n +2 ../v61/Band.lean; tail -n +2 ../v61/DegreeBudget.lean; tail -n +3 ../v62/UnifiedPayment.lean; tail -n +2 ../v63/ReceiverBudgets.lean; tail -n +3 ../v64/RoutingObstruction.lean; } > UnifiedCombined.lean
+          lake env lean -DwarningAsError=true -o UnifiedCombined.olean UnifiedCombined.lean | tee unified.log
+          if grep -q sorryAx unified.log; then exit 1; fi
+          test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' unified.log)" -eq 111
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v64-kernel
+          path: mathlib/unified.log
+          if-no-files-found: warn

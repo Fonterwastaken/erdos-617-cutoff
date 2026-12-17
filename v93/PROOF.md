@@ -17,7 +17,7 @@ For any m-label subset T of the h labels and fixed i in T, the sum of private cr
 Indeed the product of b_i-1 and the sum of all other b_j-1 is at most (B-h)^2/4. The normalized bound is
     (m-1)*e+(d-(h+1)*e)^2/4
     <= rho_m := max(c*c/4,(m-1)*epsilon+(c-(h+1)*epsilon)^2/4).
-To verify this without a monotonicity assumption in e, first use 0<=d-(h+1)*e<=c-(h+1)*e. The quadratic in e with d replaced by c is convex on [0,epsilon], so its maximum is at an endpoint. Equivalently, the difference between epsilon times its linear interpolation and epsilon times its value is (h+1)^2*e*(epsilon-e)/4>=0.
+To verify this without a monotonicity assumption in e, first use 0<=d-(h+1)*e<=c-(h+1)*e. The quadratic in e with d replaced by c is convex on [0,epsilon], so its maximum is at an endpoint. Equivalently, the difference between epsilon times its linear interpolation and epsilon times its value is epsilon*(h+1)^2*e*(epsilon-e)/4>=0.
 
 Let each label in an arbitrary collection have a private list of size >X*R. Choose a uniformly random element from each list independently. Write P(T) for the probability of no G-edge between chosen representatives within T, and p_ij for the pair-conflict probabilities. Then sum_(j in T minus i) p_ij<=rho_m/X^2. The elementary V82 probability identity gives
     P(T)>=P(T minus {i})-sum_j p_ij*P(T minus {i,j}).

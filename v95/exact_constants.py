@@ -37,6 +37,7 @@ for h,lo,hi,F0,r0,expected in [
     (18,183,319,0,1625,(319,108,320))
 ]:
     out=residual(998,h,lo,hi,F0)
+    assert (out["D_max"],out["F_max"],out["E_max"])==expected
     print("RESIDUAL",json.dumps(out),flush=True)
     threshold=F({16:191,17:187,18:183}[h],1000)
     def f(r):return budget(r,h,threshold*(r-1),F0)

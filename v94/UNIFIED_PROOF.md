@@ -1,0 +1,135 @@
+# V94 — unified conditional proof and exact-double / one-high-support exclusion
+
+**Status: mathematical research manuscript, not a proof of cutoff 998.** The terminal universal exclusion remains unproved. This branch integrates the previously separate V91 and V93 branches without changing their verified contents. V91 run 49980978140 passed 266 declarations at 1ece8f2938fb566134c7ba04759eb376a8b4eac7. Corrected V93 run 49990184124 passed 248 declarations at 9fc0549d4acc4c9f1aaf53b5c1dba7ed8e42b5b6, including exact interval/ratio replay. The branches share 234 declarations; their union contains 280 declarations. The V94 audit adds 13 and must actually succeed before claiming 293 audited declarations. Neither the old nor the new audit is an original-statement Lean proof.
+
+## 1. Target and logical reduction
+
+For each integer r>=998, let P(r) be the original increasing-pair palette statement: every r-colouring of K_(r^2+1) contains r+1 vertices on which at least one colour is absent. Our goal is forall r>=998, P(r), not just P(998).
+
+The pinned upstream reduction (see v70/PROOF.md, including attribution) reduces a hypothetical failure of P(r) to a selected-colour Frame with r independent pivots, r^2+1 vertices, one or two pivot supports per vertex, at most r doubles, private row cliques C_i of size r-b_i, b_i>=0, and D=B+1 where B=sum b_i. In the actual restricted original complete colouring every colour has independence number <=r. Write R=r-1 and m(X) for the number of unordered missing selected-colour pairs in any induced set X. The original colour constraint implies the hereditary quota
+    m(X)>=R*(|X|-r)
+whenever |X|>=r (and trivially for smaller X if interpreted over integers). The sharper Turan bounds used later come from the actual foreign colours, not this linear quota alone.
+
+The V71 elementary seed shows that if all b_i<=25, assign every double to its supported row with the smallest private missed list. The shifted pair quota (see V65) gives a minimum miss <=25 for positive deficits. If a double touches a full row, every outsider sees at most one vertex of that row; the two-label independent-set capacity forces the double complete to its alternate nonfull row. Thus no full row gets an owner. An overfull row with b_i+1 owners has at most 25*(b_i+1)+binom(b_i+1,2)<=975<R missing pairs on r+1 vertices. Every row must receive <=b_i owners, contrary to D=B+1. Therefore one b_i>=26, and the total deficit B<=r-1 forces at least 26 full rows.
+
+Delete the full rows using the V71/V72 Hall extension proof. The remaining graph has hr+1 vertices, independence exactly h, 0<h<r, one or two supports and at most r doubles. Repeated deletion of an arbitrary r-clique lowers independence by one: every outsider has <=1 contact to the clique, so an exterior independent h-set with h<r could be extended into it. Retain the surviving pivots. These deletions preserve the actual original colour bounds, the quota and the support cap. A zero-rank graph of positive order is impossible. The resulting graph has no r-clique.
+
+Pass to the V77 weighted minimal class: choose minimum positive rank among actual induced cores with no r-clique and some maximum independent pivot set of weighted excess E<=r. Then choose a maximum independent set minimizing the sum of its pivot degrees. Its excess equals sum of pivot degrees minus (hr+1-h), hence still <=r. This is the reason higher supports are allowed. Never assume that a pivot exchange preserves support size two. Deletion or trimming retaining a maximum independent pivot set on the residual shrinks the supports and cannot increase the appropriate weighted excess.
+
+For the resulting core define:
+    h: independence rank, 1<=h<r;
+    C_i: private clique, size r-b_i, b_i>=1;
+    W: nonprivate vertices v, support S_v of size >=2;
+    D=|W|, E=sum_(v in W)(|S_v|-1), F=E-D;
+    B=sum_i b_i=D-1, D<=E<=r;
+    a_i=number of v in W with i in S_v, a_i>=b_i+1.
+Any independent set supported entirely within J has size <=|J| by padding with untouched pivots. Minimality gives the proper-subset Hall bound D_J<=B_J: otherwise the vertices supported in J can be trimmed to |J|r+1 retaining the J pivots, preserving weighted excess and giving a smaller core. This supplies saturated supported allocations, but does not supply a cheap one.
+
+This is the written reduction (V70–V77, V84–V85). Its individual kernel components exist; the entire original Frame-to-weighted-core chain is not connected as a single Lean theorem. The exact upstream bridge remains conditional on FrameExclusion. The arguments below use only the actual weighted-core class just described.
+
+## 2. Common exclusions in the unified proof
+
+The following earlier written results can be used in the SAME weighted class. They are not declarations of the terminal theorem.
+
+* Rank 1 is impossible by order and the absence of an r-clique. Rank 2 is excluded by the rank-two hereditary complement bound (V78).
+* V77 degree budget uses a minimum-sum maximum independent pivot set. Write Q=sum b_i^2, P=sum b_i*a_i, d2=#exact doubles and C=ceil(r(h-1)/(r-h+1)). Then
+      rE+D+2r-1+Q-2P-CF+d2 <= rh(h-1)+2h.
+  V88 improves the right hand side by 2R(h-1). Indeed every foreign colour F_k on hr+1 vertices satisfies alpha(F_k)<=r and omega(F_k)<=h. Its complement is K_(r+1)-free and not r-partite, since r independent parts of size at most h cannot cover hr+1 vertices. Brouwer's classical non-r-partite Turan theorem (n>=2r+1) gives at least r*binom(h,2)+2h-1 foreign edges. The edge classes are disjoint, giving the improved aggregate bound. This uses a classical external theorem not yet proved in this Lean development.
+* The V78 degree-exchange envelope retains actual exact-double fees and a separate high-support penalty. Its V88 rational interval checker excludes high budgets uniformly for r>=998. The V92 additional interval starts at D/r=.196 for rank 15. Exact checker source and its soundness proof are in v78/PROOF.md, v88/PROOF.md, v92/PROOF.md.
+* The V82–V86 receiver framework uses the minimum-miss supported assignment, missing-pair routing, shared occupancy, rank-sensitive weighted Turan reserve and actual-colour moment. V88, V92 and V93 certify all budgets for h<=15 by combining their low-budget receiver inequalities with the high-budget intervals. Specifically the V93 finite-ratio recurrence certifies positive independent-transversal probability for arbitrary support sizes at h=15, D/R<=.1965, with X=.26346, P=.25654. The receiver-specific denominator R(c-o+X), weighted moment and cubic certificate in v93/PROOF.md pay all incoming pairs. The other branch D/R>.1965 implies D/r>.196, which is covered. Corrected V93 kernel/arithmetical audit passed. The full graph-to-probability and graph-to-moment deductions remain written.
+* V90 eliminates unit-unit support stars, using an exterior tight pair to protect a private unit clique from all but two exceptional vertices. V91 selects one high-miss incidence per unit, bounds high-support charges by 2F, and couples near-attachment capacities with saturation. It gives the global rank cap 7h+5<=5r, with no restriction on support sizes, and the sharper 98h+70+13A+28(F-t)<=70E when 2h>=r+3. Here t is the number of higher-support vertices and A=sum_(b_i>=2)(b_i-2). The written details and audited scalar interfaces are in v90/PROOF.md and v91/PROOF.md. These two branches share the same underlying weighted class; combining their conclusions is legitimate without assuming E=D.
+
+Consequently any remaining core must satisfy
+    16<=h<=floor((5r-5)/7).
+At r=998 this is 16<=h<=712. This is a necessary range, not a list of realized counterexamples.
+
+## 3. New V94: pay every ordinary pair, with asymmetric receiver thresholds
+
+A missing pair within a row after minimum-miss assignment is called ordinary if neither endpoint is a vertex of support size >=3. Private vertices have singleton supports, so every ordinary missing pair includes at least one owned exact double. Other missing pairs are exceptional. All row surpluses are computed using ALL owners and ALL missing pairs, including exceptional pairs.
+
+Suppose D/R<=c, with c=.282 or c=.291 as specified below. Normalize b=b_j/R for a receiver j and e=1/R<=epsilon=1/997. Let B0=.051. Define rational thresholds depending on this actual receiving deficit:
+    if b<=B0: Y_j=c/2-.032, delta_j=.032;
+    if b>B0:  Y_j=c/2,       delta_j=500/50847=epsilon/(2B0).
+Set X_j=Y_j+2e, P_j=b+delta_j, both normalized by R.
+
+For every exact double on i,j, the shifted-product inequality is
+    (x_i-1)(x_j-1)<=(b_i-1)(b_j-1)+1
+in vertex units. In particular its minimum private miss is <=R*X_j. To see this, note b_i<=D-b_j, so the right side is at most R^2*b*(c-b)+1. For the small-b branch, b(c-b)<=B0(c-B0)<=Y_j^2 (since 2B0<=c and the constants satisfy the second inequality). For the large-b branch, b(c-b)<=(c/2)^2=Y_j^2. If both misses exceeded R*Y_j+2, the product of their decremented counts would exceed (R*Y_j+1)^2>=R^2*Y_j^2+1, impossible. This proof includes zero or one miss without needing to multiply inequalities of negative factors.
+
+The common-list routing threshold P_j is also safe. We have b>=e, and P_j^2>=e+(b-e)^2: for small b use delta_j^2>=epsilon; for large b use 2*b*delta_j>=epsilon. Thus for any two alternate labels i,j, Cauchy-Schwarz, or the identity
+    (e+u^2)(e+v^2)-(e+uv)^2=e(u-v)^2>=0,
+gives P_i*P_j>=e+(b_i/R-e)(b_j/R-e), the normalized private cross-edge quota. For a missing pair in an owner row with two distinct alternate labels, their common missed lists cannot BOTH exceed the thresholds: their Cartesian product would contain more pairs than the possible G-edges between the private rows, giving two independent representatives and a support-capacity contradiction. If there is a single alternate label, the common missed list must be empty by the same capacity argument. Therefore every ordinary missing pair can be routed once to an alternate receiver j where its endpoints' combined contacts into C_j are >=r-b_j-R*P_j. This uses the support-two hypothesis on the participating nonprivate vertices, not on all nonprivate vertices of the core.
+
+Let o_j be the actual total owners of receiver j; write o=o_j/R. For ALL ordinary pairs routed to receiver j choose the common denominator
+    beta_j=R*(c-o+X_j)>0.
+This bounds every endpoint's incidence in its sender class: a supported eligible exact owner has at most R*X_j private misses and at most D-o_j other owners, since sender and receiver owner sets are disjoint. A private endpoint or owner not supporting j only has partners among the eligible owners of that sender, and so is covered as well. If a row has high-support owners, they are counted in D-o_j but never as ordinary endpoints. Thus the same denominator is safe even in that case.
+
+Write Z_j=number of ordinary missing pairs routed to j divided by beta_j, z=Z_j/R. Every ordinary routed pair touches an eligible owner supporting j, and each eligible owner accounts for <=beta_j pairs. Eligible owner sets from different senders are disjoint and exclude owners of j, so
+    o+z<=a_j/R<=D/R<=c.
+
+As in V82/V86, sample every endpoint x independently with probability its number of ordinary incidences routed to j divided by beta_j. The expected sample size is 2Z_j, the expected G-contact count into C_j is at least (r-b_j-RP_j)Z_j. The complement of G has clique number <=h, so the weighted Turan inequality bounds expected missing pairs within the sample by 2k Z_j^2, k=1-1/h. The hereditary quota applied to the receiver row plus sample gives the SAME surplus S_j of the entire row:
+    S_j/R^2 >= (1-e+b-P_j-2o)*z - 2k*z^2
+             = (1-e-delta_j-2o)*z-2k*z^2.
+The incoming ordinary cost is beta_j Z_j=R^2(c-o+X_j)z. It is paid if
+    c+Y_j+delta_j+3e+o+2kz<=1.
+Since h>=2 and o,z>=0, o+2kz<=2kc. Also Y_j+delta_j<=c/2+500/50847. Thus sufficient is
+    (3/2+2k)c+3/997+500/50847<1.                   (94.1)
+If z=0 the ordinary incoming cost vanishes and S_j>=0 suffices.
+
+All constants are exact rationals. For c=.282 and k<=1, (94.1) is strict. For c=.291 and k<=17/18 it is also strict. The small-row square condition holds in both cases. See Integrated.lean and exact_constants.py. Therefore every ordinary missing pair is paid, uniformly at every receiver, for:
+    any h>=2, D/R<=.282; or
+    2<=h<=18, D/R<=.291.
+This argument is a written graph deduction from the actual V65 and V82/V86 premises, with scalar conditions in Lean; not an original-statement kernel theorem.
+
+## 4. New V94: exception counting and consequences
+
+Let M be total missing pairs in all enlarged owner rows, O the number of ordinary such pairs and Bbad=M-O the number of exceptional pairs. Let S=sum_j S_j. Since D=B+1,
+    S=M-R.
+Each ordinary pair was routed exactly once. Section 3 proves S>=O, even if higher-support owners exist. Hence
+    Bbad>=R.                                       (94.2)
+This is a necessary condition, not an assertion that all exceptional pairs can be paid.
+
+If E=D, every nonprivate vertex has support two, so Bbad=0, contradiction. Thus any all-double weighted core has D/R>.282 (any rank), and D/R>.291 if h<=18.
+
+The earlier V88 high-budget cover excludes D/r>=.245 for h=16 and D/r>=.28 for h=17. For every r>=998,
+    .291*(r-1)/r >= .291*997/998 > .28.
+Therefore every core of rank 16 or 17 with E=D is impossible. This is a whole-branch exclusion, including all budgets; it does not eliminate higher-support cores of those ranks.
+
+In fact the same rank-16/17 branches cannot contain exactly one higher-support vertex v. The general V82 row-sum transversal bound gives all assigned misses <=.4R when h<=17 and D/R<=.291, because
+    (.291)^2+4*(17-1)/997 < (.4)^2.
+Indeed the normalized maximum pair-quota row sum is at most (h-1)/R+(D/R)^2/4, and V82's independent-transversal recurrence applies at the threshold .4R. The vertex v is the only possible exceptional endpoint and has exactly one owner; its row has at most D owners. Thus all exceptional missing pairs number at most .4R+D-1<R. This contradicts (94.2). The high-budget branch is already excluded. Consequently every remaining weighted core of rank 16 or 17 has at least two distinct higher-support vertices and F=E-D>=2. No claim is made for t>=2.
+
+These are uniform new deductions for all r>=998. For h=18 and E=D the remaining budget satisfies .291R<D<.32r, subject to all other constraints; this is not a full rank-18 exclusion.
+
+## 5. Residual domain and missing terminal lemma
+
+At r=998 the following are safe residual bounds from the union of V88, V93 and V91, plus section 4. Bounds are necessary only, and other existing inequalities may cut them further.
+
+| Rank | Necessary integer D interval at r=998 | Additional condition |
+|---|---|---|
+| 1..15 | empty | written low/high overlap |
+| 16 | 191..244 | t>=2 |
+| 17 | 187..279 | t>=2 |
+| 18 | 183..319 | if E=D then D>=291 |
+| 19 | 179..379 | if E=D then D>=282 |
+| 20 | 175..419 | if E=D then D>=282 |
+| 21 | 172..469 | if E=D then D>=282 |
+| 22 | 168..538 | if E=D then D>=282 |
+| 23..712 | not fully covered | e.g. V93 low bounds and V91 upper rank condition |
+| 713..997 | empty | written V91 rank cap |
+
+Here t=#nonprivate vertices with support >=3; no assumption that E=D is generally valid after pivot normalization. For all r the residual rank interval scales as in section 2. The support multigraph diagnostic at r=998,h=40,D=E=998 from V85 remains outside the new small-budget theorem and is not known to be eliminated. It is NOT a graph realization; no existence of a counterexample is asserted.
+
+**Missing terminal lemma:** For every r>=998, no actual weighted minimal core in the remaining domain can exist. A sufficient way to prove it is to show that some row C_i admits b_i+1 exterior supported vertices A with m(C_i union A)<R, or to obtain a global contradiction by paying all missing pairs simultaneously. The exact-double ordinary-payment theorem only addresses the stated budget intervals, and the exceptional-pair inequality Bbad>=R does not contradict all t>=2 branches. The middle ranks and concentrated large budgets require a new graph argument. It is not sound to replace this lemma by a finite list of diagnostic failures, a conjecture that a cheap Hall assignment always exists, or an axiom.
+
+If this terminal lemma were proved, the original reduction would show P(r) for every r>=998. That implication is the unified proof skeleton, NOT a proof of the lemma. Even P(998) alone would not establish a uniform cutoff; all r>=998 must be covered or a separately verified tail used.
+
+## 6. Reproducibility and release decision
+
+- Pinned parent V93 9fc0549d4acc4c9f1aaf53b5c1dba7ed8e42b5b6, successful run 49990184124, 248 declarations.
+- V89/V90/V91 files copied without change from successful V91 commit 1ece8f2938fb566134c7ba04759eb376a8b4eac7, run 49980978140. Shared V88 baseline 234 declarations; these three modules add 32.
+- One V94 workflow replays all existing exact Python certificates and checks a combined Lean file with 293 expected audited declarations. Status must be checked before claiming it passed.
+- The full probability, graph-to-quota, Brouwer and interval-coverage deductions remain written, with separately verified scalar components. No new custom axiom is authorized.
+- Original-statement Lean integration and independent Comparator remain incomplete; the upstream 1760 tail is not independently verified by this project.
+- No record claim, no Tao submission, no breakthrough announcement. This manuscript consolidates the genuine partial proof, explicitly isolates the unproved obligation, and records the new V94 exclusions. Do not remove the qualification from the title or abstract.
+

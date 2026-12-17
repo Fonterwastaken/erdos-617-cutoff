@@ -133,3 +133,13 @@ If this terminal lemma were proved, the original reduction would show P(r) for e
 - Original-statement Lean integration and independent Comparator remain incomplete; the upstream 1760 tail is not independently verified by this project.
 - No record claim, no Tao submission, no breakthrough announcement. This manuscript consolidates the genuine partial proof, explicitly isolates the unproved obligation, and records the new V94 exclusions. Do not remove the qualification from the title or abstract.
 
+
+## Addendum V95: packed exchange and explicit low-rank residual
+
+V94's combined audit run 50043850013 succeeded (293 declarations, commit 5e02636760873e641a7a6643214dccfcb4c5dd40). The following additional written deductions are in [V95/PROOF.md](../v95/PROOF.md). They supersede the corresponding rank-16/17/18 bounds in section 5, not the terminal open obligation.
+
+For h<=18 and D/r<=.32, the V78/V88 degree budget implies E<=.34r. Packing disjoint tight independent replacements in the private missed pools of each vertex of support size s proves S+sum deg(v)>=Dr+sum_v min_(i in supp(v))(a_i-b_i-1). This removes the prior higher-support degree-loss term and gives the necessary bound (r-D/4)F<=D^2/2-C0'. Combining the rank-16 budget D/r<.237 with the V93 coupled-payment certificate and union-bound thresholds for at most five supports eliminates that entire branch. Thus h=16 requires a support of size at least six and, using V94's two-high-vertex result, F>=5.
+
+At r=998, the updated necessary bounds for h=16,17,18 are respectively D in [191,229], [187,273], [183,319]; F in [5,36], [2,71], [0,108]; E<=234,275,320. The exact quadratic tail test rules out h=16 for all r>=1177, h=17 for all r>=1393, and h=18 for all r>=1625. These are whole-rank tail exclusions, not coverage of the lower finite ranges or the higher ranks.
+
+V95 adds ten scalar declarations and an exact arithmetic replay, for 303 expected audited declarations. The graph packing and complete proof chain remain written rather than fully formalized. The global terminal lemma is still open; do not announce a cutoff or claim a full proof on the basis of this addendum.

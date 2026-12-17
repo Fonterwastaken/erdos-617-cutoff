@@ -7,7 +7,7 @@ set_option linter.unusedSectionVars false
 /-- The prior exchange budget bounds total weighted excess in the
     low-rank regime. Here d=D/r and f=F/r are normalized. -/
 theorem excessCap (d f : Rat)
-    (hd : d≤8/25) (hf : 0≤f)
+    (hd : d≤8/25) (_hf : 0≤f)
     (hbudget : (981/1000-5*d/4)*f≤d*d/2-d+273/1000) :
     d+f≤17/50 := by
   have hp : 0<981/1000-5*d/4 := by linarith

@@ -33,11 +33,11 @@ theorem rowEndpoint (d e c eps h m : Rat)
   have hb := mul_le_mul_of_nonneg_left (le_max_right A B) he
   have hid : (eps-e)*A+e*B -
       eps*((c-(h+1)*e)^2/4+(m-1)*e)
-        = (h+1)^2*e*(eps-e)/4 := by
+        = eps*(h+1)^2*e*(eps-e)/4 := by
     dsimp [A,B]
     ring
-  have hpen' : 0≤(h+1)^2*e*(eps-e)/4 := by
-    have hh' := mul_nonneg (sq_nonneg (h+1)) he
+  have hpen' : 0≤eps*(h+1)^2*e*(eps-e)/4 := by
+    have hh' := mul_nonneg (mul_nonneg hep.le (sq_nonneg (h+1))) he
     exact div_nonneg (mul_nonneg hh' (sub_nonneg.mpr hee)) (by norm_num)
   have hc : eps*((c-(h+1)*e)^2/4+(m-1)*e)≤eps*max A B := by nlinarith
   have hf : (c-(h+1)*e)^2/4+(m-1)*e≤max A B := by
@@ -52,7 +52,7 @@ theorem rowEndpoint (d e c eps h m : Rat)
     scalar payment below exploits the resulting single o coefficient. -/
 theorem coupledPay (c X P e k a B b o z : Rat)
     (_ha : a=1-P-e)
-    (hk : 1≤2*k) (hb : 0≤b) (ho : 0≤o) (hz : 0≤z)
+    (hk : 1≤2*k) (hb : 0≤b) (ho : 0≤o) (_hz : 0≤z)
     (hocc : o+z≤c)
     (hm : ((a+b)^2-4*k*b)*z≤b*(a+b))
     (hmon : 2*a+2*B≤4*k)
@@ -108,7 +108,9 @@ def rank15Constants : Prop :=
   p2≤0 ∧ p1≤0 ∧ 0<C*a*a+p2*B*B+p1*B ∧
   c+X+P+e+2*k*c-B<1
 
-theorem rank15Numbers : rank15Constants := by decide +kernel
+theorem rank15Numbers : rank15Constants := by
+  unfold rank15Constants
+  decide +kernel
 
 /-- Rational lower-ratio certificates, with values rounded down to
     multiples of 1/1000000. Each step is checked by multiplication

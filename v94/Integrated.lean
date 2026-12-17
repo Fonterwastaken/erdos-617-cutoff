@@ -91,6 +91,23 @@ theorem residualWindow998 (h : Nat)
     (hlow : 15<h) (hhigh : 7*h+5≤5*998) :
     16≤h ∧ h≤712 := by omega
 
+/-- Paying only ordinary missing pairs is enough when the uncharged
+    exceptional family is smaller than the original deficit R. -/
+theorem exceptionalNecessary (R total ordinary bad surplus : Nat)
+    (hpart : total=ordinary+bad)
+    (hs : surplus+R=total)
+    (hpay : ordinary≤surplus) : R≤bad := by omega
+
+theorem oneHighImpossible (R D bad : Nat)
+    (hr : 997≤R) (hD : 1000*D≤291*R)
+    (hbad : 5*bad≤2*R+5*D) (hnecessary : R≤bad) : False := by omega
+
+theorem highMissConstants :
+    (291/1000:Rat)^2+64/997<(2/5:Rat)^2 := by decide +kernel
+
+#print axioms exceptionalNecessary
+#print axioms oneHighImpossible
+#print axioms highMissConstants
 #print axioms smallProduct
 #print axioms generalProduct
 #print axioms routingProduct

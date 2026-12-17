@@ -76,7 +76,7 @@ theorem starFromContacts (adj : V→V→Prop) [DecidableRel adj]
     the anchor plus one has at most b+1 missing pairs. -/
 theorem nearAttachmentCap (r b n : Nat)
     (hsmall : b+1<r-1)
-    (hquota : b+1≤n→r-1≤b+1) : n≤b := by omega
+    (hquota : b+1≤n → r-1≤b+1) : n≤b := by omega
 
 /-- A saturated near-complete anchor forbids any further complete
     attachment, even if it is nonadjacent to all its extra vertices. -/

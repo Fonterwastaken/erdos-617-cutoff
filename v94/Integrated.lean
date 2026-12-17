@@ -25,8 +25,8 @@ theorem routingProduct (e b d p q : Rat)
   let f := d-e
   have h1' : e+a*a≤p*p := by dsimp [a]; nlinarith
   have h2' : e+f*f≤q*q := by dsimp [f]; nlinarith
-  have hm := mul_le_mul h1' h2' (show 0≤e+a*a by positivity)
-    (show 0≤p*p by positivity)
+  have hm := mul_le_mul h1' h2' (show 0≤e+a*a by nlinarith [sq_nonneg a])
+    (show 0≤p*p by nlinarith [sq_nonneg p])
   have heq : (e+a*a)*(e+f*f)-(e+a*f)^2=e*(a-f)^2 := by ring
   have hpen : 0≤e*(a-f)^2 := by positivity
   have hs : (e+a*f)^2≤(p*q)^2 := by nlinarith

@@ -4,7 +4,7 @@ namespace V96
 /-- Local packed-exchange charge, valid even when L is negative.
     M is a positive local incidence weight, not the global budget E. -/
 theorem localLoss (M L t q S : Rat)
-    (hM : 0<M) (ht : 0≤t)
+    (_hM : 0<M) (ht : 0≤t)
     (hp : (L+t)*t≤q*S) :
     4*M*t≤4*q*S+(max 0 (M-L))^2 := by
   let z := max 0 (M-L)
@@ -58,7 +58,7 @@ theorem scaleSix (r D : Nat) (hr : 998≤r) (hd : 1000*D<225*r) :
 theorem rank16TailConstants :
     let A : Rat := 345519/2000000
     let B : Rat := -202250019/1000000
-    let C : Rat := -125367981/2000000
+    let C : Rat := -125845481/2000000
     0<A ∧ 0<2*A*1172+B ∧ 0<A*1172^2+B*1172+C := by decide +kernel
 
 #print axioms localLoss

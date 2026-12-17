@@ -5,7 +5,7 @@ namespace V94
 /-- Smaller deficit branch: use the actual receiving row's deficit
     in the shifted-product miss bound. -/
 theorem smallProduct (b B c Y : Rat)
-    (hb : 0≤b) (hB : b≤B) (hc : 2*B≤c)
+    (_hb : 0≤b) (hB : b≤B) (hc : 2*B≤c)
     (hY : B*(c-B)≤Y*Y) :
     b*(c-b)≤Y*Y := by
   have hp := mul_nonneg (sub_nonneg.mpr hB)
@@ -25,7 +25,7 @@ theorem routingProduct (e b d p q : Rat)
   let f := d-e
   have h1' : e+a*a≤p*p := by dsimp [a]; nlinarith
   have h2' : e+f*f≤q*q := by dsimp [f]; nlinarith
-  have hm := mul_le_mul h1' h2' (show 0≤e+a*a by nlinarith [sq_nonneg a])
+  have hm := mul_le_mul h1' h2' (show 0≤e+f*f by nlinarith [sq_nonneg f])
     (show 0≤p*p by nlinarith [sq_nonneg p])
   have heq : (e+a*a)*(e+f*f)-(e+a*f)^2=e*(a-f)^2 := by ring
   have hpen : 0≤e*(a-f)^2 := by positivity

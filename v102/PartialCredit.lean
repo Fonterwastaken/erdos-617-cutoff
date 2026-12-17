@@ -17,7 +17,7 @@ theorem excessCap (d f a b M : Rat)
 /-- Retaining a smaller pivot gain remains valid after paying a
     quadratic loss. u,u0 are positive parts at the two gains. -/
 theorem gainMonotone (M g g0 u u0 : Rat)
-    (hM : 0<M) (hg : g0≤g) (hu : 0≤u0) (hU : u0≤u)
+    (_hM : 0<M) (hg : g0≤g) (hu : 0≤u0) (hU : u0≤u)
     (hd : u-u0≤g-g0) (hcap : u+u0≤4*M) :
     4*M*g0-u0*u0≤4*M*g-u*u := by
   have h1 := mul_le_mul hd hcap

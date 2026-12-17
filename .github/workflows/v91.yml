@@ -2,7 +2,7 @@ name: V91 unit incidence capacity
 on:
   push:
     branches: [v91-unit-incidence-capacity]
-    paths: ['v91/**', '.github/workflows/v91.yml']
+    paths: ['v91/**', 'v90/**', '.github/workflows/v91.yml']
   workflow_dispatch:
 permissions:
   contents: read

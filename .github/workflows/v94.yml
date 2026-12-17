@@ -40,6 +40,7 @@ jobs:
           python3 ../v88/stability_cover.py | tee ../v88-stability.log
           python3 ../v92/joint_cover.py | tee ../v92-joint.log
           python3 ../v93/finite_cover.py | tee ../v93-finite.log
+          python3 ../v94/exact_constants.py | tee ../v94-constants.log
           lake exe cache get Mathlib.Combinatorics.Hall.Finite Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Data.Finset.Prod Mathlib.Data.Fintype.Option Mathlib.Tactic.Ring Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.FieldSimp
           { printf 'import Mathlib.Tactic.FieldSimp\nimport Mathlib.Tactic.Positivity\nimport Mathlib.Tactic.Ring\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Data.Finset.Prod\nimport Mathlib.Data.Fintype.Option\n'; cat ../v56/HallSelector.lean; tail -n +4 ../v57/BlockAugment.lean; tail -n +3 ../v59/Component.lean; tail -n +3 ../v64/RoutingObstruction.lean; tail -n +3 ../v65/GraphExchange.lean; tail -n +2 ../v66/TightDeletion.lean; tail -n +2 ../v67/CutExchange.lean; tail -n +2 ../v68/RankTwo.lean; tail -n +2 ../v69/TransversalCuts.lean; tail -n +2 ../v71/CoreReduction.lean; tail -n +2 ../v72/HallDeletion.lean; tail -n +2 ../v73/ColourIncidence.lean; tail -n +2 ../v74/JointColourCapacity.lean; tail -n +2 ../v75/MinimalRow.lean; tail -n +2 ../v76/ReplacementChains.lean; tail -n +2 ../v77/MinimumDegree.lean; tail -n +2 ../v78/WeightedExchange.lean; tail -n +2 ../v81/RankTwoWeight.lean; tail -n +2 ../v82/IncidencePayment.lean; tail -n +2 ../v83/DeletionOccupancy.lean; tail -n +2 ../v83/DegreeBand.lean; tail -n +2 ../v84/JointGroup.lean; tail -n +2 ../v84/WeightedHall.lean; tail -n +2 ../v85/AnchorHall.lean; tail -n +2 ../v86/WeightedReceiver.lean; tail -n +2 ../v87/JointAnchor.lean; tail -n +2 ../v88/GlobalStability.lean; tail -n +2 ../v89/HighRank.lean; tail -n +2 ../v90/ProtectedMatching.lean; tail -n +2 ../v91/UnitCapacity.lean; tail -n +2 ../v92/JointLowRank.lean; tail -n +2 ../v93/FiniteTransversal.lean; tail -n +3 ../v94/Integrated.lean; } > GraphCombined.lean
           lean -DwarningAsError=true --version
@@ -63,4 +64,5 @@ jobs:
             v88-stability.log
             v92-joint.log
             v93-finite.log
+            v94-constants.log
           if-no-files-found: warn

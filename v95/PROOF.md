@@ -79,7 +79,25 @@ Apply V93's receiver-specific denominator R(c-o+X), shared occupancy o+z<=c, and
 
 Combined with V94, every remaining rank-16 core must have at least two higher-support vertices, at least one with six or more supports. Its F is therefore >=(6-2)+(3-2)=5. At r=998, applying F>=5 to (95.3) gives a further restriction on the D upper bound (see exact checker).
 
-## 5. Verification and remaining terminal gap
+## 5. Finite tails for ranks 16, 17 and 18
+
+Use (95.3) and define the polynomial
+    J(r,h,D,F)=rD+D+2r-r(h-1)(h-2)+1-4h+(r-D/4)F-D^2/2.
+Necessarily J<=0. In the regime D<=.32r, J increases in F. After substituting a lower bound F0<=F with F0<=r, it is increasing in D: for D0<=D its difference is
+    (D-D0)*(r+1-F0/4-(D+D0)/2)>=0.
+By V93, D>.191R, .187R, .183R at h=16,17,18 respectively. By V94/V95 take F0=5,2,0 respectively. At r=998, the exact checker now gives:
+    h=16: 191<=D<=229, 5<=F<=36, E<=234;
+    h=17: 187<=D<=273, 2<=F<=71, E<=275;
+    h=18: 183<=D<=319, 0<=F<=108, E<=320.
+All are necessary bounds only.
+
+Substitute the corresponding D0=c*(r-1) and F0 in J. This is a quadratic A*r^2+B*r+C. Exact rational arithmetic gives A>0, 2*A*r0+B>0 and J(r0)>0 at:
+    h=16: r0=1177;
+    h=17: r0=1393;
+    h=18: r0=1625.
+Hence J(r)>0 for every r>=r0, by the difference identity (r-r0)*(A*(r-r0)+2*A*r0+B)>=0. This contradicts (95.3). So all potential rank-16 cores have 998<=r<=1176; rank-17 cores have 998<=r<=1392; rank-18 cores have 998<=r<=1624. This covers the full support class above those thresholds, not the finite ranges below them, and not higher ranks. The exact polynomial coefficients and margins are replayed by exact_constants.py.
+
+## 6. Verification and remaining terminal gap
 
 PackedExchanges.lean checks the scalar cap, polynomial support bound, finite sum payment, rank-16 budget and exact thresholds. The finite independent-set packing and graph-to-budget derivation above are written, not fully integrated Lean. This branch does not exclude arbitrary support sizes at h=16 or all medium ranks, and does not address the high-budget h=40 diagnostic. No universal original-statement cutoff 998, terminal Lean proof, independent Comparator or announcement is justified.
 

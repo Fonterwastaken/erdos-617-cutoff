@@ -107,20 +107,25 @@ def rank15Constants : Prop :=
 
 theorem rank15Numbers : rank15Constants := by decide +kernel
 
-/-- Finite probability lower ratios, evaluated with exact rationals.
-    q_1=1 and q_m=1-rho_m/(X^2 q_(m-1)). -/
-def ratio (h : Nat) (c X : Rat) : Nat → Rat
-  | 0 => 1
-  | 1 => 1
-  | n+2 =>
+/-- Rational lower-ratio certificates, with values rounded down to
+    multiples of 1/1000000. Each step is checked by multiplication
+    rather than growing a nested rational quotient. -/
+def ratioCertificate (h : Nat) (c X : Rat) (qs : List Nat) : Bool :=
+  (qs.getD 0 0 == 1000000) &&
+  qs.all (fun n => decide (0<n ∧ n≤1000000)) &&
+  (List.range (qs.length-1)).all (fun i =>
     let e : Rat := 1/997
-    let m : Rat := (n+2 : Nat)
+    let m : Rat := (i+2 : Nat)
     let rho := max (c*c/4) ((m-1)*e+(c-((h:Rat)+1)*e)^2/4)
-    1-rho/(X*X*ratio h c X (n+1))
+    let q : Rat := (qs.getD i 0 : Nat)/1000000
+    let qnext : Rat := (qs.getD (i+1) 0 : Nat)/1000000
+    decide (rho≤X*X*q*(1-qnext)))
 
 theorem rank15Ratios :
-    (List.range 16).all (fun n => decide (0<ratio 15 (393/2000) (13173/50000) n))=true ∧
-    (List.range 15).all (fun n => decide (0<ratio 15 (393/2000) (12827/50000) n))=true := by
+    ratioCertificate 15 (393/2000) (13173/50000)
+      [1000000,860929,830203,806513,782912,757911,730860,701127,667842,629650,584237,527186,448609,319817,722]=true ∧
+    ratioCertificate 15 (393/2000) (12827/50000)
+      [1000000,853325,819323,793224,767207,739448,709057,675093,636171,589955,532000,452370,322282,1434]=true := by
   decide +kernel
 
 theorem overlap15 (r D : Nat) (hr : 998≤r) (hD : 393*(r-1)<2000*D) :

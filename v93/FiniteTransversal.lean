@@ -10,6 +10,9 @@ theorem finiteStep (p pdel loss rho q old : Rat)
     (hold : q*old=q-rho) :
     old*pdel≤p := by
   have hh := mul_le_mul_of_nonneg_left hstep hq.le
+  have heq : q*(old*pdel)=(q-rho)*pdel := by
+    rw [←hold]
+    ring
   have ht : q*(old*pdel)≤q*p := by nlinarith
   by_contra hn
   exact (not_lt_of_ge ht) (mul_lt_mul_of_pos_left (lt_of_not_ge hn) hq)
@@ -117,8 +120,8 @@ def ratioCertificate (h : Nat) (c X : Rat) (qs : List Nat) : Bool :=
     let e : Rat := 1/997
     let m : Rat := (i+2 : Nat)
     let rho := max (c*c/4) ((m-1)*e+(c-((h:Rat)+1)*e)^2/4)
-    let q : Rat := (qs.getD i 0 : Nat)/1000000
-    let qnext : Rat := (qs.getD (i+1) 0 : Nat)/1000000
+    let q : Rat := ((qs.getD i 0 : Nat) : Rat)/1000000
+    let qnext : Rat := ((qs.getD (i+1) 0 : Nat) : Rat)/1000000
     decide (rho≤X*X*q*(1-qnext)))
 
 theorem rank15Ratios :
